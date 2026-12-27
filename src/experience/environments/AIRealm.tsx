@@ -7,7 +7,8 @@ import { useWorld, type ActivePrompt } from '../../state/worldStore';
 import { createPointerTracker, isDragClick } from '../interaction/pointerGuard';
 import type { CylinderObstacle } from '../player/collision';
 import { SafeGLTFProp, SafeHDRI, SafePBRMaterial } from '../assets/AssetEnvironment';
-import { AnimatedRobotAvatar } from '../assets/AnimatedRobotAvatar';
+import { VictorWolfAvatar } from '../assets/VictorWolfAvatar';
+import { HumanVariantStandIn } from '../assets/HumanVariantStandIn';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
@@ -33,9 +34,9 @@ function ChamberArchitecture({ agentId, accent }: { agentId: AgentId; accent: st
             <torusGeometry args={[2.8, 0.04, 8, 40]} />
             <meshBasicMaterial color="#fde68a" transparent opacity={0.45} />
           </mesh>
-          {/* Curved command desk */}
-          <mesh position={[0, 0.65, 1.35]} rotation={[0, 0, 0]}>
-            <boxGeometry args={[2.4, 0.9, 0.45]} />
+          {/* Curved command desk placed behind Victor so he stands in full unobstructed view */}
+          <mesh position={[0, 0.62, -1.65]} rotation={[0, 0, 0]}>
+            <boxGeometry args={[2.4, 0.85, 0.45]} />
             <meshStandardMaterial color="#1e1b18" metalness={0.6} roughness={0.3} emissive={accent} emissiveIntensity={0.08} />
           </mesh>
           <SafeGLTFProp url="/assets/props/brass_vase_01/brass_vase_01_1k.gltf" position={[-2.1, 0.15, -0.6]} scale={1.3} />
@@ -267,8 +268,12 @@ export function AIRealm() {
             {/* Unique architecture per system */}
             <ChamberArchitecture agentId={a.id} accent={a.accentColor} />
 
-            {/* Verified CC0 Animated Rig (temporary stand-in until final likeness provided) */}
-            <AnimatedRobotAvatar accentColor={a.accentColor} greeting={isGreeting} scale={0.6} />
+            {/* RULE: Victor is the ONLY wolf; Yuvi, Thalos & Orion are human Shlok variants */}
+            {a.id === 'victor' ? (
+              <VictorWolfAvatar greeting={isGreeting} scale={1.05} />
+            ) : (
+              <HumanVariantStandIn accentColor={a.accentColor} greeting={isGreeting} scale={1.02} />
+            )}
 
             {/* Future 5-member team alcove markers (extensible; no cast invented) */}
             {a.teamRoster.slice(0, 5).map((slot, idx) => {

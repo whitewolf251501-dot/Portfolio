@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Send, X, Sparkles, ShieldAlert } from 'lucide-react';
 import { AGENT_MAP, buildGroundedDemoReply, type AgentId } from '../content/agents';
+import { UNIVERSES } from '../content/universes';
 import { useWorld } from '../state/worldStore';
 import { AccessibleDialog } from './AccessibleDialog';
 
@@ -19,6 +20,7 @@ export function AgentDialogueModal() {
   if (!activeAgent) return null;
   const agent = AGENT_MAP[activeAgent];
   const agentId = agent.id;
+  const universe = UNIVERSES[agentId];
   const messages = threads[agentId] ?? [];
   const loading = !!loadingByAgent[agentId];
 
@@ -102,6 +104,27 @@ export function AgentDialogueModal() {
       <div className="flex-1 space-y-4 overflow-y-auto p-5 text-sm">
         <div className="rounded-xl border border-white/10 bg-white/5 p-3.5 text-slate-200">
           <p>{agent.roleSummary}</p>
+          <p className="mt-2 text-[11px] text-amber-200/80">
+            Universe: {universe.universeName} · Form: {universe.characterKind === 'wolf' ? 'Wolf Commander (Victor)' : 'Human Shlok Variant'}
+          </p>
+        </div>
+
+        {/* Independent Universe Team Roster (never merged across systems) */}
+        <div className="rounded-xl border border-amber-200/15 bg-white/[0.03] p-3">
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200/80">
+            {universe.displayName} Team ({universe.team.length}) · Source: {universe.teamSource}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {universe.team.map((m) => (
+              <span
+                key={m.id}
+                title={m.description}
+                className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] text-slate-200"
+              >
+                {m.proposedName ? `${m.proposedName} (${m.currentName} · Proposed)` : m.currentName} — {m.role}
+              </span>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-400/5 p-3 text-xs text-amber-100/90">
