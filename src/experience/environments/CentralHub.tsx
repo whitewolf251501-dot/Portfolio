@@ -6,7 +6,7 @@ import { useWorld, type ActivePrompt } from '../../state/worldStore';
 import { createPointerTracker, isDragClick } from '../interaction/pointerGuard';
 import type { CylinderObstacle } from '../player/collision';
 import { SafeGLTFProp, SafeHDRI, SafePBRMaterial } from '../assets/AssetEnvironment';
-import { AnimatedRobotAvatar } from '../assets/AnimatedRobotAvatar';
+import { VictorWolfAvatar } from '../assets/VictorWolfAvatar';
 import { getSoftParticleTexture } from '../assets/softParticleTexture';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
@@ -264,10 +264,10 @@ export function CentralHub() {
           <meshBasicMaterial color="#f0c674" />
         </mesh>
         <group ref={victorRef}>
-          <AnimatedRobotAvatar accentColor="#f0c674" greeting={false} scale={0.56} />
+          <VictorWolfAvatar greeting={false} scale={1.08} />
           <Html position={[0, 2.75, 0]} center>
             <div className="pointer-events-none rounded-full border border-amber-200/45 bg-[#0b1224]/88 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-amber-100 whitespace-nowrap shadow">
-              ✦ Victor · Guide
+              ✦ Victor · Velmora Commander
             </div>
           </Html>
         </group>
