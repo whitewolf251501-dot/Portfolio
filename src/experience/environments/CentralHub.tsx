@@ -9,6 +9,7 @@ import { SafeGLTFProp, SafeHDRI, SafePBRMaterial } from '../assets/AssetEnvironm
 import { AnimatedRobotAvatar } from '../assets/AnimatedRobotAvatar';
 import { getSoftParticleTexture } from '../assets/softParticleTexture';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
+import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
 import { Html } from '@react-three/drei';
 
@@ -192,6 +193,8 @@ export function CentralHub() {
           />
         </mesh>
       ))}
+
+      <SanctumArchitecture radius={21.8} columns={28} inlayRadius={12} accent="#6bc4ff" />
 
       {/* Central Astrolabe Spire Monument */}
       <group position={[0, 0, 0]}>
