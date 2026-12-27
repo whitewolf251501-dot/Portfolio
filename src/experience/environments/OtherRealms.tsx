@@ -9,6 +9,7 @@ import { createPointerTracker, isDragClick } from '../interaction/pointerGuard';
 import type { CylinderObstacle } from '../player/collision';
 import { SafeGLTFProp, SafeHDRI, SafePBRMaterial } from '../assets/AssetEnvironment';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
+import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
 
 interface ExhibitNode {
@@ -448,6 +449,8 @@ export function OtherRealmScene({ realm }: { realm: Exclude<RealmId, 'hub' | 'ai
         <meshStandardMaterial color="#c99a4b" metalness={0.82} roughness={0.32} />
       </mesh>
 
+      <SanctumArchitecture radius={14.5} accent={meta.color} />
+
       {/* Realm-specific architecture & verified props */}
       <RealmArchitecture realm={realm} accent={meta.color} />
 
@@ -489,7 +492,7 @@ export function OtherRealmScene({ realm }: { realm: Exclude<RealmId, 'hub' | 'ai
             <boxGeometry args={[1.08, 0.66, 0.08]} />
             <meshStandardMaterial color="#0f172a" emissive={meta.color} emissiveIntensity={0.42} metalness={0.75} roughness={0.2} transparent opacity={0.9} />
           </mesh>
-          <Html position={[0, 2.5, 0]} center>
+          <Html position={[0, Math.hypot(ex.pos[0], ex.pos[2]) > 10 ? 3.5 : 2.5, 0]} center>
             <div className="pointer-events-none rounded-lg border border-amber-200/25 bg-[#0b1224]/88 px-2.5 py-0.5 text-[10px] font-medium text-amber-50 whitespace-nowrap shadow">
               {ex.title}
             </div>

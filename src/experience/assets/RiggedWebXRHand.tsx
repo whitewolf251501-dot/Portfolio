@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 // Verified bone names inspected directly from public/assets/hand/generic-hand-right.glb (MIT, © 2019 Amazon)
 // Note: GLB has 1 skin & 0 baked animations; finger curling is driven procedurally on real skeletal joints.
@@ -25,7 +26,7 @@ export function RiggedWebXRHand({
   remainingRef: React.MutableRefObject<number>;
 }) {
   const { scene } = useGLTF('/assets/hand/generic-hand-right.glb');
-  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const cloned = useMemo(() => cloneSkinned(scene), [scene]);
 
   const fingerBones = useRef<Record<string, BoneEntry[]>>({});
   const thumbBones = useRef<BoneEntry[]>([]);
@@ -92,5 +93,5 @@ export function RiggedWebXRHand({
   });
 
   // Orient upright with palm facing visitor camera (+Z) at a guaranteed prominent hero scale (~3.4 units tall)
-  return <primitive object={cloned} scale={16.5} rotation={[0, Math.PI * 0.5, 0]} position={[0, 0.25, 0]} />;
+  return <primitive object={cloned} scale={16.5} rotation={[Math.PI, Math.PI * 0.5, 0]} position={[0, -1.45, 0]} />;
 }

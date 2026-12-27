@@ -9,6 +9,7 @@ import type { CylinderObstacle } from '../player/collision';
 import { SafeGLTFProp, SafeHDRI, SafePBRMaterial } from '../assets/AssetEnvironment';
 import { AnimatedRobotAvatar } from '../assets/AnimatedRobotAvatar';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
+import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
 
 const RETURN_POS = new THREE.Vector3(0, 0, 13.5);
@@ -196,6 +197,8 @@ export function AIRealm() {
         <torusGeometry args={[18.1, 0.16, 10, 64]} />
         <meshStandardMaterial color="#c99a4b" metalness={0.82} roughness={0.3} />
       </mesh>
+
+      <SanctumArchitecture radius={17.4} columns={20} accent="#6bc4ff" />
 
       {/* Multi-tier concentric gold & sapphire cathedral inlay rings */}
       {[3.0, 9.2, 15.0].map((r, i) => (

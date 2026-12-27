@@ -25,13 +25,6 @@ export function EntryScreen() {
             'radial-gradient(ellipse 90% 55% at 50% 62%, rgba(217,164,102,0.22) 0%, rgba(107,196,255,0.10) 38%, rgba(26,35,70,0.45) 68%, rgba(8,14,30,1) 100%)',
         }}
       />
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh]"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(10,16,32,0) 0%, rgba(28,26,48,0.5) 45%, rgba(8,12,24,0.94) 100%)',
-        }}
-      />
       {/* Subtle architectural horizon silhouette */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 h-56 opacity-25"
@@ -81,7 +74,7 @@ export function EntryScreen() {
           <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
           Interactive 3D Portfolio
         </div>
-        <h1 className="font-display text-4xl font-semibold tracking-[0.12em] text-amber-50 drop-shadow-[0_4px_28px_rgba(240,198,116,0.22)] sm:text-6xl md:text-7xl">
+        <h1 className="font-display text-4xl font-semibold text-balance text-amber-50 drop-shadow-[0_4px_28px_rgba(240,198,116,0.22)] sm:text-6xl md:text-7xl">
           WELCOME TO MY WORLD
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-200/85 sm:text-base">
@@ -113,12 +106,12 @@ export function EntryScreen() {
         </div>
 
         {/* Direct Realm Quick-Jump Strip */}
-        <div className="mt-10 grid w-full max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">
-          {DESTINATIONS.slice(0, 4).map((d) => (
+        <div className="mt-10 flex w-full max-w-3xl flex-wrap justify-center gap-2">
+          {DESTINATIONS.map((d) => (
             <button
               key={d.id}
               onClick={() => enterRealm(d.id)}
-              className="glass-card-subtle group flex flex-col items-start rounded-xl px-3.5 py-2.5 text-left transition hover:border-amber-200/45 hover:bg-white/10"
+              className="glass-card-subtle group flex w-[calc(50%-0.25rem)] flex-col items-start rounded-xl px-3.5 py-2.5 text-left sm:w-44 transition hover:border-amber-200/45 hover:bg-white/10"
             >
               <span className="text-xs font-semibold text-amber-50 group-hover:text-amber-200">
                 <span style={{ color: d.color }} className="mr-1.5">
