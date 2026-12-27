@@ -1,0 +1,187 @@
+{
+  "browserExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "timestamp": "2026-12-27T10:40:57.710Z",
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "failedRequests": [],
+  "checks": [
+    {
+      "name": "Entry screen loads",
+      "pass": true,
+      "detail": "1313ms"
+    },
+    {
+      "name": "Cinematic Skip button visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Central Hub location pill visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Map opens via KeyM with role=\"dialog\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Map closes on Escape",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Pause/Settings opens via Escape",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Guided Tour bar visible (1/5)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Guided Tour Pause works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Guided Tour Next advances to 2/5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Destination loaded: The AI Realm",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Destination loaded: The Origin",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Destination loaded: The Workshop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Destination loaded: Business District",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Destination loaded: Creative Realm",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Destination loaded: Archives / Hall of Records",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Destination loaded: Contact Gateway",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Compact Mode shows Business & Creative skills",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Compact Mode shows all 10 projects incl. Workshop tail 4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Victor dialogue returns real local API JSON reply",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Yuvi dialogue does NOT bleed Victor messages",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mobile touch joystick & swipe controls visible",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "01-entry-desktop.png",
+      "bytes": 185300
+    },
+    {
+      "file": "02-cinematic-opening.png",
+      "bytes": 65143
+    },
+    {
+      "file": "03-central-hub.png",
+      "bytes": 356304
+    },
+    {
+      "file": "04-map-overlay.png",
+      "bytes": 198858
+    },
+    {
+      "file": "05-pause-settings.png",
+      "bytes": 176016
+    },
+    {
+      "file": "06-guided-tour.png",
+      "bytes": 329363
+    },
+    {
+      "file": "07-ai-realm.png",
+      "bytes": 363394
+    },
+    {
+      "file": "09-origin.png",
+      "bytes": 353044
+    },
+    {
+      "file": "10-workshop.png",
+      "bytes": 326583
+    },
+    {
+      "file": "11-business-district.png",
+      "bytes": 334496
+    },
+    {
+      "file": "12-creative-realm.png",
+      "bytes": 307385
+    },
+    {
+      "file": "13-archives.png",
+      "bytes": 335973
+    },
+    {
+      "file": "14-contact.png",
+      "bytes": 314402
+    },
+    {
+      "file": "08-agent-dialogue-victor.png",
+      "bytes": 137442
+    },
+    {
+      "file": "15-compact-portfolio.png",
+      "bytes": 65692
+    },
+    {
+      "file": "16-mobile-entry.png",
+      "bytes": 94196
+    },
+    {
+      "file": "17-mobile-hub.png",
+      "bytes": 136374
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+import React, { Suspense, useMemo } from 'react';
+import { Environment, useGLTF, useTexture } from '@react-three/drei';
+import * as THREE from 'three';
+
+class AssetErrorBoundary extends React.Component<
+  { fallback?: React.ReactNode; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { fallback?: React.ReactNode; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) return this.props.fallback ?? null;
+    return this.props.children;
+  }
+}
+
+export function SafeHDRI({
+  file,
+  intensity = 0.75,
+  background = false,
+}: {
+  file: string;
+  intensity?: number;
+  background?: boolean;
+}) {
+  return (
+    <AssetErrorBoundary fallback={null}>
+      <Suspense fallback={null}>
+        <Environment files={file} environmentIntensity={intensity} background={background} />
+      </Suspense>
+    </AssetErrorBoundary>
+  );
+}
+
+function GLTFPropInner({
+  url,
+  position,
+  rotation = [0, 0, 0],
+  scale = 1,
+}: {
+  url: string;
+  position: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+}) {
+  const { scene } = useGLTF(url);
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  return <primitive object={cloned} position={position} rotation={rotation} scale={scale} />;
+}
+
+export function SafeGLTFProp(props: {
+  url: string;
+  position: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+  fallback?: React.ReactNode;
+}) {
+  return (
+    <AssetErrorBoundary fallback={props.fallback ?? null}>
+      <Suspense fallback={props.fallback ?? null}>
+        <GLTFPropInner
+          url={props.url}
+          position={props.position}
+          rotation={props.rotation}
+          scale={props.scale}
+        />
+      </Suspense>
+    </AssetErrorBoundary>
+  );
+}
+
+function PBRFloorMaterialInner({
+  diffUrl,
+  normalUrl,
+  roughUrl,
+  repeat = [6, 6],
+  color = '#cbd5e1',
+  metalness = 0.18,
+}: {
+  diffUrl: string;
+  normalUrl: string;
+  roughUrl: string;
+  repeat?: [number, number];
+  color?: string;
+  metalness?: number;
+}) {
+  const textures = useTexture({
+    map: diffUrl,
+    normalMap: normalUrl,
+    roughnessMap: roughUrl,
+  });
+
+  useMemo(() => {
+    Object.values(textures).forEach((tex) => {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeat[0], repeat[1]);
+      tex.needsUpdate = true;
+    });
+    textures.map.colorSpace = THREE.SRGBColorSpace;
+  }, [textures, repeat]);
+
+  return (
+    <meshStandardMaterial
+      map={textures.map}
+      normalMap={textures.normalMap}
+      roughnessMap={textures.roughnessMap}
+      color={color}
+      metalness={metalness}
+      roughness={0.85}
+    />
+  );
+}
+
+export function SafePBRMaterial(props: {
+  diffUrl: string;
+  normalUrl: string;
+  roughUrl: string;
+  repeat?: [number, number];
+  color?: string;
+  metalness?: number;
+  fallbackColor?: string;
+}) {
+  const fallback = (
+    <meshStandardMaterial
+      color={props.fallbackColor ?? '#111726'}
+      roughness={0.68}
+      metalness={props.metalness ?? 0.28}
+    />
+  );
+  return (
+    <AssetErrorBoundary fallback={fallback}>
+      <Suspense fallback={fallback}>
+        <PBRFloorMaterialInner {...props} />
+      </Suspense>
+    </AssetErrorBoundary>
+  );
+}
