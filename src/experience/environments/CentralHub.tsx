@@ -11,6 +11,7 @@ import { getSoftParticleTexture } from '../assets/softParticleTexture';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
+import { MeshReflectorMaterial } from '@react-three/drei';
 import { VolumetricBeam } from '../assets/VolumetricBeam';
 import { WorldLabel } from '../world/WorldLabels';
 
@@ -194,6 +195,31 @@ export function CentralHub() {
           />
         </mesh>
       ))}
+
+      {/* Bounded planar sanctuary reflector (high quality only; sleek dark marble fallback on medium/low) */}
+      <mesh position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[6.75, 48]} />
+        {quality === 'high' ? (
+          <MeshReflectorMaterial
+            mirror={0.38}
+            blur={[220, 80]}
+            resolution={512}
+            mixBlur={0.9}
+            mixStrength={0.75}
+            color="#151f38"
+            metalness={0.55}
+            roughness={0.32}
+          />
+        ) : (
+          <meshStandardMaterial color="#151f38" metalness={0.62} roughness={0.28} />
+        )}
+      </mesh>
+
+      {/* Soft grounded contact-shadow ring beneath central monument */}
+      <mesh position={[0, 0.028, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[3.35, 36]} />
+        <meshBasicMaterial color="#050814" transparent opacity={0.42} depthWrite={false} />
+      </mesh>
 
       <SanctumArchitecture radius={21.8} columns={28} inlayRadius={12} accent="#6bc4ff" />
 

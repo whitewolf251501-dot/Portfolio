@@ -80,24 +80,44 @@ function PBRFloorMaterialInner({
   diffUrl,
   normalUrl,
   roughUrl,
+  aoUrl,
+  emissiveUrl,
+  metalnessUrl,
   repeat = [6, 6],
   color = '#cbd5e1',
   metalness = 0.18,
+  emissive = '#000000',
+  emissiveIntensity = 0,
+  normalScale = 1,
 }: {
   diffUrl: string;
   normalUrl: string;
   roughUrl: string;
+  aoUrl?: string;
+  emissiveUrl?: string;
+  metalnessUrl?: string;
   repeat?: [number, number];
   color?: string;
   metalness?: number;
+  emissive?: string;
+  emissiveIntensity?: number;
+  normalScale?: number;
 }) {
   const { gl } = useThree();
   const { quality } = useWorld();
-  const textures = useTexture({
-    map: diffUrl,
-    normalMap: normalUrl,
-    roughnessMap: roughUrl,
-  });
+  const mapDict = useMemo(() => {
+    const d: Record<string, string> = {
+      map: diffUrl,
+      normalMap: normalUrl,
+      roughnessMap: roughUrl,
+    };
+    if (aoUrl) d.aoMap = aoUrl;
+    if (emissiveUrl) d.emissiveMap = emissiveUrl;
+    if (metalnessUrl) d.metalnessMap = metalnessUrl;
+    return d;
+  }, [diffUrl, normalUrl, roughUrl, aoUrl, emissiveUrl, metalnessUrl]);
+
+  const textures = useTexture(mapDict);
 
   useMemo(() => {
     const maxAniso = gl.capabilities.getMaxAnisotropy();
@@ -109,14 +129,21 @@ function PBRFloorMaterialInner({
       tex.anisotropy = targetAniso;
       tex.needsUpdate = true;
     });
-    textures.map.colorSpace = THREE.SRGBColorSpace;
+    if (textures.map) textures.map.colorSpace = THREE.SRGBColorSpace;
+    if (textures.emissiveMap) textures.emissiveMap.colorSpace = THREE.SRGBColorSpace;
   }, [textures, repeat, gl, quality]);
 
   return (
     <meshStandardMaterial
       map={textures.map}
       normalMap={textures.normalMap}
+      normalScale={new THREE.Vector2(normalScale, normalScale)}
       roughnessMap={textures.roughnessMap}
+      aoMap={textures.aoMap}
+      emissiveMap={textures.emissiveMap}
+      emissive={emissive}
+      emissiveIntensity={emissiveIntensity}
+      metalnessMap={textures.metalnessMap}
       color={color}
       metalness={metalness}
       roughness={0.85}
@@ -128,9 +155,15 @@ export function SafePBRMaterial(props: {
   diffUrl: string;
   normalUrl: string;
   roughUrl: string;
+  aoUrl?: string;
+  emissiveUrl?: string;
+  metalnessUrl?: string;
   repeat?: [number, number];
   color?: string;
   metalness?: number;
+  emissive?: string;
+  emissiveIntensity?: number;
+  normalScale?: number;
   fallbackColor?: string;
 }) {
   const fallback = (
