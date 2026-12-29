@@ -11,6 +11,7 @@ import { getSoftParticleTexture } from '../assets/softParticleTexture';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
+import { VolumetricBeam } from '../assets/VolumetricBeam';
 import { WorldLabel } from '../world/WorldLabels';
 
 const GATE_RADIUS = 16.5;
@@ -212,15 +213,9 @@ export function CentralHub() {
           <meshStandardMaterial color="#f0c674" metalness={0.85} roughness={0.28} />
         </mesh>
 
-        {/* Towering translucent energy beam into the twilight sky */}
-        <mesh position={[0, 15, 0]}>
-          <cylinderGeometry args={[0.14, 0.62, 27, 16, 1, true]} />
-          <meshBasicMaterial color="#6bc4ff" transparent opacity={0.14} side={THREE.DoubleSide} depthWrite={false} />
-        </mesh>
-        <mesh position={[0, 15, 0]}>
-          <cylinderGeometry args={[0.05, 0.22, 27, 12, 1, true]} />
-          <meshBasicMaterial color="#fde7ad" transparent opacity={0.26} side={THREE.DoubleSide} depthWrite={false} />
-        </mesh>
+        {/* Soft Fresnel-faded volumetric energy beams into the twilight sky */}
+        <VolumetricBeam position={[0, 14.5, 0]} topRadius={0.35} bottomRadius={1.25} height={26} color="#6bc4ff" opacity={0.26} />
+        <VolumetricBeam position={[0, 14.5, 0]} topRadius={0.14} bottomRadius={0.48} height={26} color="#fde7ad" opacity={0.34} />
 
         {/* Rotating golden-sapphire core & orbital rings (calibrated for subtle selective bloom) */}
         <group ref={landmarkRef} position={[0, 4.6, 0]}>

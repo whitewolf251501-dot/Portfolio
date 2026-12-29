@@ -12,6 +12,7 @@ import { HumanVariantStandIn } from '../assets/HumanVariantStandIn';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
+import { VolumetricBeam } from '../assets/VolumetricBeam';
 
 const RETURN_POS = new THREE.Vector3(0, 0, 13.5);
 
@@ -229,10 +230,7 @@ export function AIRealm() {
           <torusGeometry args={[1.42, 0.08, 8, 32]} />
           <meshStandardMaterial color="#f0c674" metalness={0.88} roughness={0.25} />
         </mesh>
-        <mesh position={[0, 11, 0]}>
-          <cylinderGeometry args={[0.1, 0.45, 19, 14, 1, true]} />
-          <meshBasicMaterial color="#6bc4ff" transparent opacity={0.14} side={THREE.DoubleSide} depthWrite={false} />
-        </mesh>
+        <VolumetricBeam position={[0, 11, 0]} topRadius={0.24} bottomRadius={0.95} height={19} color="#6bc4ff" opacity={0.28} />
         <mesh ref={monumentRef} position={[0, 3.6, 0]}>
           <octahedronGeometry args={[1.35, 0]} />
           <meshStandardMaterial color="#e0f2fe" emissive="#6bc4ff" emissiveIntensity={0.6} metalness={0.85} roughness={0.16} />

@@ -1,6 +1,50 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { ThreeEvent } from '@react-three/fiber';
 import { WorldLabel } from '../world/WorldLabels';
+import { useWorld } from '../../state/worldStore';
+
+const PORTAL_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const PORTAL_FRAG = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uTime;
+  varying vec2 vUv;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+      f.y
+    );
+  }
+
+  void main() {
+    vec2 centered = vUv - vec2(0.5, 0.48);
+    float dist = length(centered * vec2(1.25, 1.0));
+    float ripple = sin(dist * 18.0 - uTime * 2.1) * 0.5 + 0.5;
+    float wisp = noise(vec2(vUv.x * 5.0 + sin(uTime * 0.35) * 0.4, vUv.y * 6.0 - uTime * 0.7));
+    float rim = smoothstep(0.18, 0.52, dist);
+    float core = 1.0 - smoothstep(0.0, 0.48, dist);
+    vec3 col = mix(vec3(0.9, 0.96, 1.0), uColor, smoothstep(0.05, 0.5, dist));
+    col += uColor * ripple * 0.22;
+    float alpha = clamp((0.20 + wisp * 0.24 + rim * 0.24 + core * 0.14) * (1.0 - smoothstep(0.56, 0.74, dist)), 0.0, 0.65);
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
 
 /**
  * Ornate stone-and-gold arched gateway portal matching the MY WORLD reference art.
@@ -30,6 +74,32 @@ export function ArchPortal({
   onPointerDown?: (e: ThreeEvent<PointerEvent>) => void;
   onClick?: (e: ThreeEvent<MouseEvent>) => void;
 }) {
+  const { reducedMotion } = useWorld();
+  const timeRef = useRef(0);
+  const portalMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: PORTAL_VERT,
+        fragmentShader: PORTAL_FRAG,
+        uniforms: {
+          uColor: { value: new THREE.Color(color) },
+          uTime: { value: 0 },
+        },
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    [color]
+  );
+
+  useEffect(() => () => portalMat.dispose(), [portalMat]);
+
+  useFrame((_, rawDelta) => {
+    if (reducedMotion) return;
+    timeRef.current += Math.min(rawDelta, 0.05);
+    portalMat.uniforms.uTime.value = timeRef.current;
+  });
+
   return (
     <group
       position={position}
@@ -84,19 +154,12 @@ export function ArchPortal({
         <meshStandardMaterial color="#f5d38c" emissive={color} emissiveIntensity={1.25} toneMapped={false} metalness={0.8} roughness={0.22} />
       </mesh>
 
-      {/* Recessed Luminous Energy Curtain */}
-      <mesh position={[0, 2.15, 0]}>
+      {/* Recessed Animated GLSL Energy Curtain */}
+      <mesh position={[0, 2.15, 0]} material={portalMat}>
         <planeGeometry args={[3.35, 3.7]} />
-        <meshBasicMaterial color={color} transparent opacity={0.24} side={THREE.DoubleSide} />
       </mesh>
-      <mesh position={[0, 3.95, 0]}>
+      <mesh position={[0, 3.95, 0]} material={portalMat}>
         <circleGeometry args={[1.68, 28, 0, Math.PI]} />
-        <meshBasicMaterial color={color} transparent opacity={0.28} side={THREE.DoubleSide} />
-      </mesh>
-      {/* Bright inner core shimmer */}
-      <mesh position={[0, 2.25, 0.04]}>
-        <planeGeometry args={[1.4, 3.1]} />
-        <meshBasicMaterial color="#e0f2fe" transparent opacity={0.14} side={THREE.DoubleSide} />
       </mesh>
 
       {/* Optional local light (disabled by default to keep dynamic light count bounded) */}

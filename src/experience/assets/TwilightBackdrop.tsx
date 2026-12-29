@@ -1,6 +1,82 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getSoftParticleTexture } from './softParticleTexture';
+import { useWorld } from '../../state/worldStore';
+
+const SKY_VERT = /* glsl */ `
+  varying vec3 vWorldDir;
+  void main() {
+    vWorldDir = normalize(position);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const SKY_FRAG = /* glsl */ `
+  uniform vec3 uZenith;
+  uniform vec3 uMid;
+  uniform vec3 uHorizon;
+  uniform vec3 uGlow;
+  uniform float uTime;
+
+  varying vec3 vWorldDir;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+      f.y
+    );
+  }
+
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += a * noise(p);
+      p *= 2.02;
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  void main() {
+    vec3 dir = normalize(vWorldDir);
+    float h = clamp(dir.y, -1.0, 1.0);
+    float absH = abs(h);
+
+    // Rayleigh-inspired multi-stop twilight atmospheric gradient
+    vec3 sky = mix(uHorizon, uMid, smoothstep(0.0, 0.34, absH));
+    sky = mix(sky, uZenith, smoothstep(0.28, 0.92, absH));
+
+    // Soft atmospheric horizon scattering glow band (rich indigo zenith preserved)
+    float band = exp(-absH * 6.4);
+    sky += uGlow * band * 0.36;
+
+    // Directional twilight sunset/moonset scattering lobe
+    vec3 sunDir = normalize(vec3(-0.35, 0.14, -0.92));
+    float lobe = pow(max(dot(dir, sunDir), 0.0), 12.0);
+    sky += uGlow * lobe * 0.24;
+
+    // Drifting soft cloud bands in the twilight layer (upper hemisphere only)
+    if (h > 0.03) {
+      vec2 cloudUv = dir.xz / (h + 0.24) * 1.4 + vec2(uTime * 0.008, -uTime * 0.004);
+      float c = fbm(cloudUv);
+      float cloudMask = smoothstep(0.46, 0.78, c) * smoothstep(0.03, 0.18, h) * (1.0 - smoothstep(0.48, 0.85, h));
+      vec3 cloudColor = mix(uHorizon, uGlow, 0.38);
+      sky = mix(sky, cloudColor, cloudMask * 0.24);
+    }
+
+    gl_FragColor = vec4(sky, 1.0);
+  }
+`;
 
 /** Deterministic noise so the skyline is identical on every visit. */
 const seeded = (n: number) => {
@@ -44,26 +120,27 @@ export function TwilightBackdrop({
   showIslands?: boolean;
   starCount?: number;
 }) {
-  const skyTex = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 4;
-    c.height = 512;
-    const ctx = c.getContext('2d');
-    if (!ctx) return null;
-    const g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0.0, zenith);
-    g.addColorStop(0.28, mid);
-    g.addColorStop(0.42, horizon);
-    g.addColorStop(0.49, glow);
-    g.addColorStop(0.56, horizon);
-    g.addColorStop(0.75, mid);
-    g.addColorStop(1.0, zenith);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 4, 512);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  }, [zenith, mid, horizon, glow]);
+  const { reducedMotion } = useWorld();
+  const timeRef = useRef(0);
+
+  const skyMaterial = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: SKY_VERT,
+        fragmentShader: SKY_FRAG,
+        uniforms: {
+          uZenith: { value: new THREE.Color(zenith) },
+          uMid: { value: new THREE.Color(mid) },
+          uHorizon: { value: new THREE.Color(horizon) },
+          uGlow: { value: new THREE.Color(glow) },
+          uTime: { value: 0 },
+        },
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+      }),
+    [zenith, mid, horizon, glow]
+  );
 
   const starData = useMemo(() => {
     const arr = new Float32Array(starCount * 3);
@@ -83,15 +160,21 @@ export function TwilightBackdrop({
 
   useEffect(() => {
     return () => {
-      skyTex?.dispose();
+      skyMaterial.dispose();
     };
-  }, [skyTex]);
+  }, [skyMaterial]);
 
   useEffect(() => {
     return () => {
       rocks.forEach((g) => g.dispose());
     };
   }, [rocks]);
+
+  useFrame((_, rawDelta) => {
+    if (reducedMotion) return;
+    timeRef.current += Math.min(rawDelta, 0.05);
+    skyMaterial.uniforms.uTime.value = timeRef.current;
+  });
 
   const palette = useMemo(() => {
     const haze = new THREE.Color(horizon);
@@ -123,12 +206,9 @@ export function TwilightBackdrop({
 
   return (
     <group>
-      {skyTex && (
-        <mesh>
-          <sphereGeometry args={[88, 32, 24]} />
-          <meshBasicMaterial map={skyTex} side={THREE.BackSide} depthWrite={false} fog={false} />
-        </mesh>
-      )}
+      <mesh material={skyMaterial}>
+        <sphereGeometry args={[88, 36, 28]} />
+      </mesh>
 
       <points>
         <bufferGeometry>
