@@ -18,7 +18,7 @@ export function PostFX() {
   const isHigh = quality === 'high';
 
   return (
-    <EffectComposer multisampling={isHigh ? 4 : 0} enableNormalPass={false}>
+    <EffectComposer multisampling={0} enableNormalPass={false}>
       <Bloom
         mipmapBlur
         luminanceThreshold={1.0}

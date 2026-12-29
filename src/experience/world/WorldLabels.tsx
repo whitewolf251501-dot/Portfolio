@@ -14,23 +14,24 @@ interface LabelStore {
   register: (entry: LabelEntry) => void;
   updateContent: (id: string, content: React.ReactNode) => void;
   unregister: (id: string) => void;
-  version: number;
 }
 
-const LabelContext = createContext<LabelStore | null>(null);
+const LabelStoreContext = createContext<LabelStore | null>(null);
+const LabelVersionContext = createContext<number>(0);
 
 /**
  * Single shared projected DOM overlay provider for 3D world labels.
  * Replaces @react-three/drei <Html> (which creates a separate ReactDOM.createRoot
  * per label and triggers a React 19 removeChild NotFoundError on realm unmount).
- * All badges mount inside the main React root with zero per-frame React re-renders.
+ * Splits stable store context from overlay version context so label anchors
+ * never enter a setState/useLayoutEffect re-render loop.
  */
 export function WorldLabelProvider({ children }: { children: React.ReactNode }) {
   const entriesRef = useRef<Map<string, LabelEntry>>(new Map());
   const domRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const [version, setVersion] = useState(0);
 
-  const storeRef = useRef<Omit<LabelStore, 'version'> | null>(null);
+  const storeRef = useRef<LabelStore | null>(null);
   if (!storeRef.current) {
     storeRef.current = {
       entriesRef,
@@ -41,9 +42,8 @@ export function WorldLabelProvider({ children }: { children: React.ReactNode }) 
       },
       updateContent: (id, content) => {
         const existing = entriesRef.current.get(id);
-        if (existing && existing.content !== content) {
+        if (existing) {
           existing.content = content;
-          setVersion((v) => v + 1);
         }
       },
       unregister: (id) => {
@@ -56,9 +56,11 @@ export function WorldLabelProvider({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <LabelContext.Provider value={{ ...storeRef.current, version }}>
-      {children}
-    </LabelContext.Provider>
+    <LabelStoreContext.Provider value={storeRef.current}>
+      <LabelVersionContext.Provider value={version}>
+        {children}
+      </LabelVersionContext.Provider>
+    </LabelStoreContext.Provider>
   );
 }
 
@@ -73,24 +75,24 @@ export function WorldLabel({
   position?: [number, number, number];
   children: React.ReactNode;
 }) {
-  const ctx = useContext(LabelContext);
+  const store = useContext(LabelStoreContext);
   const id = useId();
   const groupRef = useRef<THREE.Group>(null);
   const contentRef = useRef<React.ReactNode>(children);
   contentRef.current = children;
 
   useLayoutEffect(() => {
-    if (!ctx || !groupRef.current) return;
-    ctx.register({ id, object: groupRef.current, content: contentRef.current });
+    if (!store || !groupRef.current) return;
+    store.register({ id, object: groupRef.current, content: contentRef.current });
     return () => {
-      ctx.unregister(id);
+      store.unregister(id);
     };
-  }, [ctx, id]);
+  }, [store, id]);
 
   useLayoutEffect(() => {
-    if (!ctx) return;
-    ctx.updateContent(id, children);
-  }, [ctx, id, children]);
+    if (!store) return;
+    store.updateContent(id, children);
+  }, [store, id, children]);
 
   return <group ref={groupRef} position={position} />;
 }
@@ -100,17 +102,17 @@ export function WorldLabel({
  * Updates DOM style transforms directly (zero React re-renders per frame).
  */
 export function WorldLabelProjector() {
-  const ctx = useContext(LabelContext);
+  const store = useContext(LabelStoreContext);
   const { camera, size } = useThree();
   const worldPos = useRef(new THREE.Vector3());
   const projected = useRef(new THREE.Vector3());
 
   useFrame(() => {
-    if (!ctx) return;
+    if (!store) return;
     const width = size.width;
     const height = size.height;
-    const entries = ctx.entriesRef.current;
-    const doms = ctx.domRefs.current;
+    const entries = store.entriesRef.current;
+    const doms = store.domRefs.current;
 
     entries.forEach((entry, id) => {
       const el = doms.get(id);
@@ -146,9 +148,10 @@ export function WorldLabelProjector() {
  * Kept at z-10 so HUD (z-20) and dialogs (z-40) always sit cleanly above world badges.
  */
 export function WorldLabelOverlay() {
-  const ctx = useContext(LabelContext);
-  if (!ctx) return null;
-  const entries = Array.from(ctx.entriesRef.current.values());
+  const store = useContext(LabelStoreContext);
+  useContext(LabelVersionContext);
+  if (!store) return null;
+  const entries = Array.from(store.entriesRef.current.values());
 
   return (
     <div
@@ -159,8 +162,8 @@ export function WorldLabelOverlay() {
         <div
           key={entry.id}
           ref={(el) => {
-            if (el) ctx.domRefs.current.set(entry.id, el);
-            else ctx.domRefs.current.delete(entry.id);
+            if (el) store.domRefs.current.set(entry.id, el);
+            else store.domRefs.current.delete(entry.id);
           }}
           className="pointer-events-none fixed left-0 top-0 will-change-transform"
           style={{ visibility: 'hidden' }}

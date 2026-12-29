@@ -191,10 +191,10 @@ export function CentralHub() {
         {quality === 'high' ? (
           <MeshReflectorMaterial
             mirror={0.38}
-            blur={[220, 80]}
-            resolution={512}
+            blur={[160, 60]}
+            resolution={256}
             mixBlur={0.9}
-            mixStrength={0.75}
+            mixStrength={0.72}
             color="#151f38"
             metalness={0.55}
             roughness={0.32}
