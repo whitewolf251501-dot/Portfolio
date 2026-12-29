@@ -5,12 +5,10 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import * as THREE from 'three';
 
 // RULE: VICTOR IS THE ONLY WOLF in MY WORLD.
-// The external GLB (/assets/characters/victor-wolf.glb, 13.26 MB) is gated behind
-// VITE_ENABLE_VICTOR_GLB=true until its redistribution licence (Decision D-015) is verified.
-// In public production builds where the GLB is excluded, a dignified zero-404 Velmora
-// Wolf Commander stand-in renders seamlessly with no failed network requests.
+// Owner confirmed D-015 rights on 2026-12-29. Optimized web GLB loads by default
+// with ErrorBoundary + Suspense fallback to the sculptural astrolabe sigil.
 const ENABLE_VICTOR_GLB =
-  (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_ENABLE_VICTOR_GLB === 'true';
+  (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_ENABLE_VICTOR_GLB !== 'false';
 
 class WolfErrorBoundary extends React.Component<
   { fallback: React.ReactNode; children: React.ReactNode },

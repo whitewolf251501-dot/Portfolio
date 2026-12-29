@@ -1,0 +1,48 @@
+{
+  "label": "victor",
+  "url": "http://127.0.0.1:52538",
+  "scenes": {
+    "hub": {
+      "fps": 0.54,
+      "frames": 3,
+      "elapsedSec": 5.51,
+      "usedHeapMB": 37,
+      "gpu": {
+        "drawCalls": 1,
+        "triangles": 1,
+        "geometries": 153,
+        "textures": 25,
+        "programs": 25
+      }
+    },
+    "aiRealm": {
+      "fps": 0.33,
+      "frames": 4,
+      "elapsedSec": 11.99,
+      "usedHeapMB": 41,
+      "gpu": {
+        "drawCalls": 130,
+        "triangles": 210736,
+        "geometries": 110,
+        "textures": 20,
+        "programs": 27
+      }
+    },
+    "workshop": {
+      "fps": 0.71,
+      "frames": 2,
+      "elapsedSec": 2.83,
+      "usedHeapMB": 41,
+      "gpu": {
+        "drawCalls": 146,
+        "triangles": 16014,
+        "geometries": 136,
+        "textures": 20,
+        "programs": 22
+      }
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

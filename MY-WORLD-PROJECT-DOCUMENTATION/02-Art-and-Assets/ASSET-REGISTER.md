@@ -30,7 +30,7 @@
 
 | Asset ID | Category | Item / Source | Status | Reason / Blocker |
 |---|---|---|---|---|
-| `AST-CHAR-01` | Character (Wolf) | Victor `D:\Victor\apps\web\public\retargeted_animations.glb` (`13.26 MB`, SHA-256 `9FC3355C...8E4A`) | **Held — Unresolved License** | No adjacent LICENSE file found in `D:\Victor`; 13.26 MB raw exceeds mobile budget. Do NOT copy until rights verified & compressed (< 2 MB). |
+| `AST-CHAR-01` | Character (Wolf) | Victor `public/assets/characters/victor-wolf.glb` (from `D:\Victor\apps\web\public\retargeted_animations.glb`, SHA-256 `9FC3355C...8E4A`) | **Approved by Owner (`D-015`, 2026-12-29)** | Owner confirmed redistribution rights (`D-015`) on 2026-12-29; web-optimized via `@gltf-transform/cli` (`meshopt` + `webp`). |
 | `AST-CHAR-02` | Human Characters | Mixamo rigged humanoids & idle/wave/talk/listen clips (`https://www.mixamo.com`) | **Missing / Blocked** | Requires Shlok's Adobe login & final character likeness/clothing direction; raw `.fbx` redistribution prohibited. |
 | `AST-ENV-05` | Architecture / Portals | Modular architectural arches, pillars, tech consoles, furniture kits (e.g., Kenney City/Space/Furniture CC0 packs) | **Missing** | Needs selective download & `.glb` conversion/sourcing in a follow-up asset pass or procedural assembly paired with downloaded PBR textures. |
 | `AST-AUD-02` | Audio Ambience & Foley | Continuous ambient realm drones, footsteps, glass-shatter WAV/OGG | **Missing** | Procedural Web Audio synth covers MVP UI/cinematic ticks & shatter; licensed ambient audio loops still to be sourced. |
