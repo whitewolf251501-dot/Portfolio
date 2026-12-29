@@ -30,91 +30,65 @@ class WolfErrorBoundary extends React.Component<
 }
 
 function VictorCommanderStandIn({ greeting, scale = 1.05 }: { greeting: boolean; scale?: number }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const armRef = useRef<THREE.Group>(null);
+  const coreRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const outerRef = useRef<THREE.Mesh>(null);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
-    if (groupRef.current) {
-      groupRef.current.position.y = 0.12 + Math.sin(t * 1.4) * 0.025;
+    const speed = greeting ? 1.45 : 0.65;
+    if (coreRef.current) {
+      coreRef.current.position.y = 1.6 + Math.sin(t * 1.5) * 0.07;
+      coreRef.current.rotation.y = t * 0.42 * speed;
     }
-    if (armRef.current) {
-      const targetRaise = greeting ? 2.15 : 0.16;
-      const sway = greeting ? Math.sin(t * 2.6) * 0.14 : 0;
-      armRef.current.rotation.z = THREE.MathUtils.lerp(armRef.current.rotation.z, targetRaise + sway, 0.08);
+    if (ringRef.current) {
+      ringRef.current.rotation.z = t * 0.52 * speed;
+      ringRef.current.rotation.x = Math.PI / 3;
+    }
+    if (outerRef.current) {
+      outerRef.current.rotation.y = -t * 0.4 * speed;
+      outerRef.current.rotation.x = -Math.PI / 4;
     }
   });
 
   return (
-    <group ref={groupRef} scale={scale} position={[0, 0.12, 0]}>
-      {/* Boots / stance */}
-      <mesh position={[-0.13, 0.42, 0]}>
-        <capsuleGeometry args={[0.09, 0.64, 6, 12]} />
-        <meshStandardMaterial color="#181c28" roughness={0.55} metalness={0.35} />
+    <group scale={scale} position={[0, 0.08, 0]}>
+      {/* Commander obsidian & gold plinth */}
+      <mesh position={[0, 0.2, 0]}>
+        <cylinderGeometry args={[0.52, 0.7, 0.4, 24]} />
+        <meshStandardMaterial color="#181f36" metalness={0.68} roughness={0.3} />
       </mesh>
-      <mesh position={[0.13, 0.42, 0]}>
-        <capsuleGeometry args={[0.09, 0.64, 6, 12]} />
-        <meshStandardMaterial color="#181c28" roughness={0.55} metalness={0.35} />
+      <mesh position={[0, 0.41, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.53, 0.032, 10, 32]} />
+        <meshStandardMaterial color="#f0c674" emissive="#f0c674" emissiveIntensity={1.05} toneMapped={false} metalness={0.88} roughness={0.2} />
       </mesh>
-      {/* Velmora Commander armored coat */}
-      <mesh position={[0, 1.12, 0]}>
-        <cylinderGeometry args={[0.25, 0.3, 0.74, 16]} />
-        <meshStandardMaterial color="#1e2436" roughness={0.42} metalness={0.55} emissive="#f0c674" emissiveIntensity={0.08} />
+      {/* Subtle amber command beacon veil */}
+      <mesh position={[0, 1.4, 0]}>
+        <cylinderGeometry args={[0.2, 0.48, 2.0, 18, 1, true]} />
+        <meshBasicMaterial color="#f0c674" transparent opacity={greeting ? 0.22 : 0.12} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
-      {/* Shoulder pauldrons */}
-      <mesh position={[-0.27, 1.42, 0]}>
-        <sphereGeometry args={[0.1, 12, 12]} />
-        <meshStandardMaterial color="#2a3148" roughness={0.38} metalness={0.6} />
-      </mesh>
-      <mesh position={[0.27, 1.42, 0]}>
-        <sphereGeometry args={[0.1, 12, 12]} />
-        <meshStandardMaterial color="#2a3148" roughness={0.38} metalness={0.6} />
-      </mesh>
-      {/* Gold Velmora collar */}
-      <mesh position={[0, 1.49, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.17, 0.025, 8, 24]} />
-        <meshStandardMaterial color="#f0c674" emissive="#f0c674" emissiveIntensity={0.55} metalness={0.85} roughness={0.2} />
-      </mesh>
-      {/* Neck */}
-      <mesh position={[0, 1.57, 0]}>
-        <cylinderGeometry args={[0.075, 0.09, 0.18, 12]} />
-        <meshStandardMaterial color="#475569" roughness={0.5} metalness={0.3} />
-      </mesh>
-      {/* Left arm */}
-      <group position={[-0.27, 1.42, 0]} rotation={[0, 0, -0.14]}>
-        <mesh position={[0, -0.28, 0]}>
-          <capsuleGeometry args={[0.068, 0.46, 6, 10]} />
-          <meshStandardMaterial color="#1e2436" roughness={0.46} metalness={0.45} />
+      {/* Sculpted golden-amber Velmora astrolabe sigil (replaces primitive mannequin pending D-015 GLB) */}
+      <group ref={coreRef} position={[0, 1.6, 0]}>
+        <mesh scale={[0.78, 1.25, 0.78]}>
+          <octahedronGeometry args={[0.48, 0]} />
+          <meshStandardMaterial
+            color="#fff6df"
+            emissive="#f59e0b"
+            emissiveIntensity={greeting ? 1.4 : 1.05}
+            toneMapped={false}
+            metalness={0.88}
+            roughness={0.14}
+          />
+        </mesh>
+        <mesh ref={ringRef}>
+          <torusGeometry args={[0.74, 0.026, 10, 44]} />
+          <meshStandardMaterial color="#f0c674" emissive="#d9a959" emissiveIntensity={0.85} metalness={0.9} roughness={0.2} />
+        </mesh>
+        <mesh ref={outerRef}>
+          <torusGeometry args={[0.96, 0.018, 10, 44]} />
+          <meshStandardMaterial color="#7dd3fc" emissive="#6bc4ff" emissiveIntensity={0.95} metalness={0.78} roughness={0.22} />
         </mesh>
       </group>
-      {/* Right arm (calm greeting wave) */}
-      <group ref={armRef} position={[0.27, 1.42, 0]} rotation={[0, 0, 0.16]}>
-        <mesh position={[0, -0.28, 0]}>
-          <capsuleGeometry args={[0.068, 0.46, 6, 10]} />
-          <meshStandardMaterial color="#1e2436" roughness={0.46} metalness={0.45} />
-        </mesh>
-        <mesh position={[0, -0.56, 0]}>
-          <sphereGeometry args={[0.06, 12, 12]} />
-          <meshStandardMaterial color="#cbd5e1" roughness={0.4} metalness={0.3} />
-        </mesh>
-      </group>
-      {/* Stylized Wolf Commander head silhouette (pointed ears + amber visor hint) */}
-      <mesh position={[0, 1.77, 0]}>
-        <sphereGeometry args={[0.19, 20, 20]} />
-        <meshStandardMaterial color="#334155" roughness={0.42} metalness={0.35} emissive="#f0c674" emissiveIntensity={0.08} />
-      </mesh>
-      <mesh position={[-0.12, 1.97, -0.02]} rotation={[0, 0, 0.24]}>
-        <coneGeometry args={[0.075, 0.2, 6]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.45} metalness={0.35} />
-      </mesh>
-      <mesh position={[0.12, 1.97, -0.02]} rotation={[0, 0, -0.24]}>
-        <coneGeometry args={[0.075, 0.2, 6]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.45} metalness={0.35} />
-      </mesh>
-      <mesh position={[0, 1.78, 0.16]}>
-        <boxGeometry args={[0.2, 0.045, 0.04]} />
-        <meshStandardMaterial color="#f59e0b" emissive="#fbbf24" emissiveIntensity={0.9} roughness={0.2} />
-      </mesh>
     </group>
   );
 }

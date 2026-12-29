@@ -516,10 +516,18 @@ export function OtherRealmScene({ realm }: { realm: Exclude<RealmId, 'hub' | 'ai
             <boxGeometry args={[1.48, 0.08, 1.48]} />
             <meshStandardMaterial color="#d9a959" metalness={0.85} roughness={0.28} />
           </mesh>
-          {/* Floating luminous display frame */}
+          {/* Refined beveled champagne-gold glass exhibit display frame */}
           <mesh position={[0, 1.72, 0]}>
-            <boxGeometry args={[1.08, 0.66, 0.08]} />
-            <meshStandardMaterial color="#0f172a" emissive={meta.color} emissiveIntensity={0.42} metalness={0.75} roughness={0.2} transparent opacity={0.9} />
+            <boxGeometry args={[1.18, 0.74, 0.06]} />
+            <meshStandardMaterial color="#d9a959" metalness={0.86} roughness={0.24} />
+          </mesh>
+          <mesh position={[0, 1.72, 0.036]}>
+            <boxGeometry args={[1.08, 0.64, 0.02]} />
+            <meshStandardMaterial color="#0b1328" emissive={meta.color} emissiveIntensity={0.62} metalness={0.78} roughness={0.16} />
+          </mesh>
+          <mesh position={[0, 1.44, 0.049]}>
+            <boxGeometry args={[0.92, 0.04, 0.01]} />
+            <meshBasicMaterial color="#f0c674" />
           </mesh>
           <WorldLabel position={[0, Math.hypot(ex.pos[0], ex.pos[2]) > 10 ? 3.5 : 2.5, 0]}>
             <div className="pointer-events-none rounded-lg border border-amber-200/25 bg-[#0b1224]/88 px-2.5 py-0.5 text-[10px] font-medium text-amber-50 whitespace-nowrap shadow">
