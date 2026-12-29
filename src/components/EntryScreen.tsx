@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ArrowRight, Compass, LayoutGrid, Volume2, VolumeX } from 'lucide-react';
 import { useWorld } from '../state/worldStore';
 import { PORTFOLIO_CONTENT } from '../content/portfolio';
@@ -7,6 +8,23 @@ import { BrandMark } from './BrandMark';
 export function EntryScreen() {
   const { setMode, enterRealm, reducedMotion, setReducedMotion, muted, toggleMute, showWelcomeBanner } =
     useWorld();
+
+  // Silently warm core 3D HDRIs and floor PBR maps into browser cache while visitor reads EntryScreen
+  useEffect(() => {
+    const urls = [
+      '/assets/textures/kloppenheim_06_puresky_1k.hdr',
+      '/assets/textures/studio_small_09_1k.hdr',
+      '/assets/textures/stone_tiles_02_diff_1k.jpg',
+      '/assets/textures/stone_tiles_02_nor_gl_1k.jpg',
+      '/assets/textures/stone_tiles_02_rough_1k.jpg',
+    ];
+    const timer = window.setTimeout(() => {
+      urls.forEach((u) => {
+        void fetch(u, { cache: 'force-cache' }).catch(() => {});
+      });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleEnter = () => setMode('cinematic');
   const handleSkip = () => {
