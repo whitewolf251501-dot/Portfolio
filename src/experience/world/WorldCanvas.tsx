@@ -9,6 +9,7 @@ import { AIRealm, AI_REALM_OBSTACLES } from '../environments/AIRealm';
 import { OtherRealmScene, getRealmObstacles } from '../environments/OtherRealms';
 import { AdaptiveFpsGovernor } from './AdaptiveFpsGovernor';
 import { PostFX } from './PostFX';
+import { WorldLabelOverlay, WorldLabelProjector, WorldLabelProvider } from './WorldLabels';
 
 declare global {
   interface Window {
@@ -120,62 +121,66 @@ export function WorldCanvas() {
 
   return (
     <CanvasErrorBoundary onFallback={() => setMode('compact')}>
-      <div className="fixed inset-0 h-full w-full">
-        <Canvas
-          dpr={dpr}
-          camera={{ fov: 60, near: 0.1, far: 120, position: [0, 1.75, 13.5] }}
-          gl={{
-            antialias: quality !== 'low',
-            powerPreference: 'high-performance',
-            toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.05,
-          }}
-          onCreated={({ gl }) => {
-            const canvas = gl.domElement;
-            canvas.addEventListener(
-              'webglcontextlost',
-              (e) => {
-                e.preventDefault();
-                setContextLost(true);
-              },
-              false
-            );
-            canvas.addEventListener(
-              'webglcontextrestored',
-              () => {
-                setContextLost(false);
-              },
-              false
-            );
-          }}
-        >
-          <AdaptiveFpsGovernor />
-          <RenderStatsBridge />
-          {mode === 'cinematic' ? (
-            <OpeningCinematic onComplete={handleCinematicComplete} />
-          ) : (
-            <>
-              <FirstPersonController
-                radius={currentRealm === 'hub' ? 21 : currentRealm === 'ai-realm' ? 15.5 : 13.5}
-                obstacles={
-                  currentRealm === 'hub'
-                    ? HUB_OBSTACLES
-                    : currentRealm === 'ai-realm'
-                    ? AI_REALM_OBSTACLES
-                    : getRealmObstacles(currentRealm)
-                }
-                spawn={currentRealm === 'hub' ? [0, 1.75, 13.5] : [0, 1.75, 9]}
-              />
-              {currentRealm === 'hub' && <CentralHub />}
-              {currentRealm === 'ai-realm' && <AIRealm />}
-              {currentRealm !== 'hub' && currentRealm !== 'ai-realm' && (
-                <OtherRealmScene realm={currentRealm} />
-              )}
-            </>
-          )}
-          <PostFX />
-        </Canvas>
-      </div>
+      <WorldLabelProvider>
+        <div className="fixed inset-0 h-full w-full">
+          <Canvas
+            dpr={dpr}
+            camera={{ fov: 60, near: 0.1, far: 120, position: [0, 1.75, 13.5] }}
+            gl={{
+              antialias: quality !== 'low',
+              powerPreference: 'high-performance',
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.05,
+            }}
+            onCreated={({ gl }) => {
+              const canvas = gl.domElement;
+              canvas.addEventListener(
+                'webglcontextlost',
+                (e) => {
+                  e.preventDefault();
+                  setContextLost(true);
+                },
+                false
+              );
+              canvas.addEventListener(
+                'webglcontextrestored',
+                () => {
+                  setContextLost(false);
+                },
+                false
+              );
+            }}
+          >
+            <AdaptiveFpsGovernor />
+            <RenderStatsBridge />
+            <WorldLabelProjector />
+            {mode === 'cinematic' ? (
+              <OpeningCinematic onComplete={handleCinematicComplete} />
+            ) : (
+              <>
+                <FirstPersonController
+                  radius={currentRealm === 'hub' ? 21 : currentRealm === 'ai-realm' ? 15.5 : 13.5}
+                  obstacles={
+                    currentRealm === 'hub'
+                      ? HUB_OBSTACLES
+                      : currentRealm === 'ai-realm'
+                      ? AI_REALM_OBSTACLES
+                      : getRealmObstacles(currentRealm)
+                  }
+                  spawn={currentRealm === 'hub' ? [0, 1.75, 13.5] : [0, 1.75, 9]}
+                />
+                {currentRealm === 'hub' && <CentralHub />}
+                {currentRealm === 'ai-realm' && <AIRealm />}
+                {currentRealm !== 'hub' && currentRealm !== 'ai-realm' && (
+                  <OtherRealmScene realm={currentRealm} />
+                )}
+              </>
+            )}
+            <PostFX />
+          </Canvas>
+        </div>
+        <WorldLabelOverlay />
+      </WorldLabelProvider>
     </CanvasErrorBoundary>
   );
 }

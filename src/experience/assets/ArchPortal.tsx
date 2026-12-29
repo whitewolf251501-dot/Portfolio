@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { Html } from '@react-three/drei';
 import type { ThreeEvent } from '@react-three/fiber';
+import { WorldLabel } from '../world/WorldLabels';
 
 /**
  * Ornate stone-and-gold arched gateway portal matching the MY WORLD reference art.
@@ -105,7 +105,7 @@ export function ArchPortal({
       )}
 
       {/* Crisp World Label */}
-      <Html position={[0, 6.75, 0]} center>
+      <WorldLabel position={[0, 6.75, 0]}>
         <div className="pointer-events-none flex flex-col items-center rounded-lg border border-amber-200/30 bg-[#0b1224]/88 px-3 py-1 text-center shadow-lg backdrop-blur-sm">
           <span className="text-[11px] font-semibold tracking-wider text-amber-50 whitespace-nowrap">
             {symbol ? <span style={{ color }} className="mr-1">{symbol}</span> : null}
@@ -115,7 +115,7 @@ export function ArchPortal({
             <span className="text-[9px] text-slate-300 whitespace-nowrap">{sublabel}</span>
           )}
         </div>
-      </Html>
+      </WorldLabel>
     </group>
   );
 }

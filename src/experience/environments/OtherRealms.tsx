@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import { WorldLabel } from '../world/WorldLabels';
 import * as THREE from 'three';
 import { DESTINATION_MAP, type RealmId } from '../../content/destinations';
 import { PORTFOLIO_CONTENT } from '../../content/portfolio';
@@ -459,14 +459,14 @@ export function OtherRealmScene({ realm }: { realm: Exclude<RealmId, 'hub' | 'ai
         <octahedronGeometry args={[0.55, 0]} />
         <meshStandardMaterial color="#e2e8f0" emissive={meta.color} emissiveIntensity={0.45} metalness={0.7} roughness={0.25} />
       </mesh>
-      <Html position={[0, 5.45, -1.5]} center>
+      <WorldLabel position={[0, 5.45, -1.5]}>
         <div
           className="pointer-events-none rounded-lg border bg-slate-950/85 px-3 py-1 text-xs font-semibold tracking-wider whitespace-nowrap"
           style={{ borderColor: `${meta.color}66`, color: meta.color }}
         >
           {meta.symbol} {meta.name}
         </div>
-      </Html>
+      </WorldLabel>
 
       {/* Exhibit Pedestals with brass collars & glowing glass display frames */}
       {exhibits.map((ex) => (
@@ -492,11 +492,11 @@ export function OtherRealmScene({ realm }: { realm: Exclude<RealmId, 'hub' | 'ai
             <boxGeometry args={[1.08, 0.66, 0.08]} />
             <meshStandardMaterial color="#0f172a" emissive={meta.color} emissiveIntensity={0.42} metalness={0.75} roughness={0.2} transparent opacity={0.9} />
           </mesh>
-          <Html position={[0, Math.hypot(ex.pos[0], ex.pos[2]) > 10 ? 3.5 : 2.5, 0]} center>
+          <WorldLabel position={[0, Math.hypot(ex.pos[0], ex.pos[2]) > 10 ? 3.5 : 2.5, 0]}>
             <div className="pointer-events-none rounded-lg border border-amber-200/25 bg-[#0b1224]/88 px-2.5 py-0.5 text-[10px] font-medium text-amber-50 whitespace-nowrap shadow">
               {ex.title}
             </div>
-          </Html>
+          </WorldLabel>
         </group>
       ))}
 

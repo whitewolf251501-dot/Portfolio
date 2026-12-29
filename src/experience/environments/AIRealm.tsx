@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import { WorldLabel } from '../world/WorldLabels';
 import * as THREE from 'three';
 import { PRIMARY_AGENTS, type AgentId } from '../../content/agents';
 import { useWorld, type ActivePrompt } from '../../state/worldStore';
@@ -237,11 +237,11 @@ export function AIRealm() {
           <octahedronGeometry args={[1.35, 0]} />
           <meshStandardMaterial color="#e0f2fe" emissive="#6bc4ff" emissiveIntensity={0.6} metalness={0.85} roughness={0.16} />
         </mesh>
-        <Html position={[0, 5.7, 0]} center>
+        <WorldLabel position={[0, 5.7, 0]}>
           <div className="pointer-events-none rounded-lg border border-amber-200/40 bg-[#0b1224]/88 px-3.5 py-1 text-xs font-semibold tracking-wider text-amber-100 whitespace-nowrap shadow-lg">
             ✦ THE AI REALM · 4 Distinct Systems
           </div>
-        </Html>
+        </WorldLabel>
       </group>
 
       {/* 4 Primary Agent Distinct Chambers + Animated CC0 Test Rig + Future Team Slots */}
@@ -286,7 +286,7 @@ export function AIRealm() {
               );
             })}
 
-            <Html position={[0, 3.25, 0]} center>
+            <WorldLabel position={[0, 3.25, 0]}>
               <div className="pointer-events-none flex flex-col items-center gap-0.5 rounded-lg border border-white/15 bg-slate-950/85 px-2.5 py-1 text-center">
                 <span className="text-[11px] font-semibold text-white whitespace-nowrap">{a.displayName}</span>
                 <span className="text-[9px] text-slate-300 whitespace-nowrap">{a.environmentName}</span>
@@ -297,7 +297,7 @@ export function AIRealm() {
                   {a.serviceStatus}
                 </span>
               </div>
-            </Html>
+            </WorldLabel>
           </group>
         );
       })}

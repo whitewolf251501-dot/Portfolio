@@ -11,7 +11,7 @@ import { getSoftParticleTexture } from '../assets/softParticleTexture';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
-import { Html } from '@react-three/drei';
+import { WorldLabel } from '../world/WorldLabels';
 
 const GATE_RADIUS = 16.5;
 const VICTOR_POS = new THREE.Vector3(3.6, 0, 8.8);
@@ -266,11 +266,11 @@ export function CentralHub() {
         </mesh>
         <group ref={victorRef}>
           <VictorWolfAvatar greeting={false} scale={1.08} />
-          <Html position={[0, 2.75, 0]} center>
+          <WorldLabel position={[0, 2.75, 0]}>
             <div className="pointer-events-none rounded-full border border-amber-200/45 bg-[#0b1224]/88 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-amber-100 whitespace-nowrap shadow">
               ✦ Victor · Velmora Commander
             </div>
-          </Html>
+          </WorldLabel>
         </group>
       </group>
 
