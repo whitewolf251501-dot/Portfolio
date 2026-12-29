@@ -7,11 +7,14 @@ import { createPointerTracker, isDragClick } from '../interaction/pointerGuard';
 import type { CylinderObstacle } from '../player/collision';
 import { SafeGLTFProp, SafeHDRI, SafePBRMaterial } from '../assets/AssetEnvironment';
 import { VictorWolfAvatar } from '../assets/VictorWolfAvatar';
-import { getSoftParticleTexture } from '../assets/softParticleTexture';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
-import { Html } from '@react-three/drei';
+import { MeshReflectorMaterial } from '@react-three/drei';
+import { VolumetricBeam } from '../assets/VolumetricBeam';
+import { AmbientParticles } from '../assets/AmbientParticles';
+import { SanctumBannerRing } from '../assets/SanctumBanners';
+import { WorldLabel } from '../world/WorldLabels';
 
 const GATE_RADIUS = 16.5;
 const VICTOR_POS = new THREE.Vector3(3.6, 0, 8.8);
@@ -50,7 +53,6 @@ export function CentralHub() {
   const tourElapsed = useRef(0);
   const lastTourStep = useRef(-1);
   const pointerTracker = useRef(createPointerTracker());
-  const particleTex = useMemo(() => getSoftParticleTexture(), []);
 
   const onPointerDownGuard = (e: ThreeEvent<PointerEvent>) => {
     pointerTracker.current.downX = e.clientX;
@@ -58,17 +60,6 @@ export function CentralHub() {
   };
   const shouldIgnoreClick = (e: ThreeEvent<MouseEvent>) =>
     isDragClick(pointerTracker.current.downX, pointerTracker.current.downY, e.clientX, e.clientY);
-
-  const dustPositions = useMemo(() => {
-    const count = quality === 'low' ? 120 : 280;
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      arr[i * 3] = (Math.random() - 0.5) * 48;
-      arr[i * 3 + 1] = 0.6 + Math.random() * 14;
-      arr[i * 3 + 2] = (Math.random() - 0.5) * 48;
-    }
-    return arr;
-  }, [quality]);
 
   const gateways = useMemo(
     () =>
@@ -164,7 +155,7 @@ export function CentralHub() {
       <pointLight position={[0, 1.8, 0]} intensity={2.4} color="#6bc4ff" distance={16} />
 
       {/* Grand Circular Stone Plaza (Poly Haven CC0 1K PBR stone_tiles_02) */}
-      <mesh position={[0, -0.35, 0]} receiveShadow>
+      <mesh position={[0, -0.35, 0]}>
         <cylinderGeometry args={[22.8, 24.4, 0.7, 64]} />
         <SafePBRMaterial
           diffUrl="/assets/textures/stone_tiles_02_diff_1k.jpg"
@@ -194,7 +185,33 @@ export function CentralHub() {
         </mesh>
       ))}
 
+      {/* Bounded planar sanctuary reflector (high quality only; sleek dark marble fallback on medium/low) */}
+      <mesh position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[6.75, 48]} />
+        {quality === 'high' ? (
+          <MeshReflectorMaterial
+            mirror={0.38}
+            blur={[220, 80]}
+            resolution={512}
+            mixBlur={0.9}
+            mixStrength={0.75}
+            color="#151f38"
+            metalness={0.55}
+            roughness={0.32}
+          />
+        ) : (
+          <meshStandardMaterial color="#151f38" metalness={0.62} roughness={0.28} />
+        )}
+      </mesh>
+
+      {/* Soft grounded contact-shadow ring beneath central monument */}
+      <mesh position={[0, 0.028, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[3.35, 36]} />
+        <meshBasicMaterial color="#050814" transparent opacity={0.42} depthWrite={false} />
+      </mesh>
+
       <SanctumArchitecture radius={21.8} columns={28} inlayRadius={12} accent="#6bc4ff" />
+      <SanctumBannerRing radius={20.9} count={8} height={3.0} baseColor="#1b2a52" trimColor="#f0c674" />
 
       {/* Central Astrolabe Spire Monument */}
       <group position={[0, 0, 0]}>
@@ -212,35 +229,30 @@ export function CentralHub() {
           <meshStandardMaterial color="#f0c674" metalness={0.85} roughness={0.28} />
         </mesh>
 
-        {/* Towering translucent energy beam into the twilight sky */}
-        <mesh position={[0, 15, 0]}>
-          <cylinderGeometry args={[0.14, 0.62, 27, 16, 1, true]} />
-          <meshBasicMaterial color="#6bc4ff" transparent opacity={0.14} side={THREE.DoubleSide} depthWrite={false} />
-        </mesh>
-        <mesh position={[0, 15, 0]}>
-          <cylinderGeometry args={[0.05, 0.22, 27, 12, 1, true]} />
-          <meshBasicMaterial color="#fde7ad" transparent opacity={0.26} side={THREE.DoubleSide} depthWrite={false} />
-        </mesh>
+        {/* Soft Fresnel-faded volumetric energy beams into the twilight sky */}
+        <VolumetricBeam position={[0, 14.5, 0]} topRadius={0.35} bottomRadius={1.25} height={26} color="#6bc4ff" opacity={0.26} />
+        <VolumetricBeam position={[0, 14.5, 0]} topRadius={0.14} bottomRadius={0.48} height={26} color="#fde7ad" opacity={0.34} />
 
-        {/* Rotating golden-sapphire core & orbital rings */}
+        {/* Rotating golden-sapphire core & orbital rings (calibrated for subtle selective bloom) */}
         <group ref={landmarkRef} position={[0, 4.6, 0]}>
           <mesh>
             <octahedronGeometry args={[1.25, 0]} />
             <meshStandardMaterial
               color="#fff4d6"
               emissive="#6bc4ff"
-              emissiveIntensity={0.55}
+              emissiveIntensity={1.25}
+              toneMapped={false}
               roughness={0.16}
               metalness={0.88}
             />
           </mesh>
           <mesh rotation={[Math.PI / 3, 0, 0]}>
             <torusGeometry args={[2.15, 0.065, 10, 48]} />
-            <meshStandardMaterial color="#f0c674" emissive="#d9a959" emissiveIntensity={0.35} metalness={0.85} roughness={0.25} />
+            <meshStandardMaterial color="#f0c674" emissive="#d9a959" emissiveIntensity={0.85} metalness={0.85} roughness={0.25} />
           </mesh>
           <mesh rotation={[-Math.PI / 3, Math.PI / 4, 0]}>
             <torusGeometry args={[2.65, 0.045, 10, 48]} />
-            <meshStandardMaterial color="#7dd3fc" emissive="#6bc4ff" emissiveIntensity={0.45} metalness={0.75} roughness={0.25} />
+            <meshStandardMaterial color="#7dd3fc" emissive="#6bc4ff" emissiveIntensity={1.1} toneMapped={false} metalness={0.75} roughness={0.25} />
           </mesh>
         </group>
       </group>
@@ -265,11 +277,11 @@ export function CentralHub() {
         </mesh>
         <group ref={victorRef}>
           <VictorWolfAvatar greeting={false} scale={1.08} />
-          <Html position={[0, 2.75, 0]} center>
+          <WorldLabel position={[0, 2.75, 0]}>
             <div className="pointer-events-none rounded-full border border-amber-200/45 bg-[#0b1224]/88 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-amber-100 whitespace-nowrap shadow">
               ✦ Victor · Velmora Commander
             </div>
-          </Html>
+          </WorldLabel>
         </group>
       </group>
 
@@ -308,21 +320,8 @@ export function CentralHub() {
         </group>
       ))}
 
-      {/* Soft Floating Twilight Dust Particles */}
-      <points>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[dustPositions, 3]} />
-        </bufferGeometry>
-        <pointsMaterial
-          size={0.22}
-          map={particleTex}
-          color="#fff1cf"
-          transparent
-          opacity={0.62}
-          depthWrite={false}
-          sizeAttenuation
-        />
-      </points>
+      {/* GPU-Animated Floating Twilight Dust Motes */}
+      <AmbientParticles count={260} spreadX={46} spreadY={14} color="#fff1cf" opacity={0.65} size={0.38} seedOffset={1} />
     </group>
   );
 }

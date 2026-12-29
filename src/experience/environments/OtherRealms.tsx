@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import { WorldLabel } from '../world/WorldLabels';
 import * as THREE from 'three';
 import { DESTINATION_MAP, type RealmId } from '../../content/destinations';
 import { PORTFOLIO_CONTENT } from '../../content/portfolio';
@@ -11,6 +11,8 @@ import { SafeGLTFProp, SafeHDRI, SafePBRMaterial } from '../assets/AssetEnvironm
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
+import { AmbientParticles } from '../assets/AmbientParticles';
+import { VolumetricBeam } from '../assets/VolumetricBeam';
 
 interface ExhibitNode {
   id: string;
@@ -221,6 +223,15 @@ function RealmArchitecture({ realm, accent }: { realm: Exclude<RealmId, 'hub' | 
             <boxGeometry args={[15.5, 0.7, 1.4]} />
             <meshStandardMaterial color="#3b2f24" roughness={0.6} metalness={0.3} />
           </mesh>
+          {/* Distinct Origin landmark: Gilded memory sun-arch */}
+          <mesh position={[0, 6.85, -9.2]}>
+            <torusGeometry args={[6.4, 0.22, 10, 48, Math.PI]} />
+            <meshStandardMaterial color="#f0c674" emissive="#e8b36c" emissiveIntensity={0.65} metalness={0.85} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 9.2, -9.2]}>
+            <sphereGeometry args={[0.72, 20, 20]} />
+            <meshStandardMaterial color="#fde6bd" emissive="#e8b36c" emissiveIntensity={1.15} toneMapped={false} roughness={0.18} />
+          </mesh>
           <SafeGLTFProp url="/assets/props/marble_bust_01/marble_bust_01_1k.gltf" position={[0, 0, -3.2]} scale={2.1} />
           <SafeGLTFProp url="/assets/props/brass_vase_01/brass_vase_01_1k.gltf" position={[-3.2, 0, 2.5]} scale={1.5} />
           <SafeGLTFProp url="/assets/props/brass_vase_01/brass_vase_01_1k.gltf" position={[3.2, 0, 2.5]} scale={1.5} />
@@ -248,6 +259,15 @@ function RealmArchitecture({ realm, accent }: { realm: Exclude<RealmId, 'hub' | 
               </mesh>
             </group>
           ))}
+          {/* Distinct Workshop landmark: Overhead holographic blueprint rings */}
+          <mesh position={[0, 7.4, -4]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[5.8, 0.1, 10, 56]} />
+            <meshStandardMaterial color="#7dd3fc" emissive={accent} emissiveIntensity={1.05} toneMapped={false} metalness={0.75} />
+          </mesh>
+          <mesh position={[0, 8.2, -4]} rotation={[Math.PI / 2.6, 0.25, 0]}>
+            <torusGeometry args={[3.8, 0.07, 8, 48]} />
+            <meshStandardMaterial color="#e0f2fe" emissive="#6bc4ff" emissiveIntensity={0.9} metalness={0.7} />
+          </mesh>
         </group>
       );
     case 'business-district':
@@ -320,6 +340,13 @@ function RealmArchitecture({ realm, accent }: { realm: Exclude<RealmId, 'hub' | 
             <torusGeometry args={[11.5, 0.35, 10, 48]} />
             <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.4} />
           </mesh>
+          {/* Distinct Archives landmark: Vaulted rotunda golden dome ribs */}
+          {[0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4].map((rot, idx) => (
+            <mesh key={idx} position={[0, 8.4, 0]} rotation={[0, rot, 0]}>
+              <torusGeometry args={[11.5, 0.14, 8, 48, Math.PI]} />
+              <meshStandardMaterial color="#d9a959" emissive="#d9b57e" emissiveIntensity={0.28} metalness={0.82} roughness={0.28} />
+            </mesh>
+          ))}
           <SafeGLTFProp url="/assets/props/marble_bust_01/marble_bust_01_1k.gltf" position={[0, 0, -3.2]} scale={2.2} />
         </group>
       );
@@ -331,6 +358,8 @@ function RealmArchitecture({ realm, accent }: { realm: Exclude<RealmId, 'hub' | 
             <cylinderGeometry args={[0.14, 0.55, 10.4, 16]} />
             <meshStandardMaterial color="#451a24" emissive={accent} emissiveIntensity={0.45} metalness={0.6} roughness={0.25} />
           </mesh>
+          {/* Distinct Contact landmark: Soft Fresnel volumetric horizon beacon shaft */}
+          <VolumetricBeam position={[0, 12, -8.5]} topRadius={0.22} bottomRadius={0.95} height={22} color={accent} opacity={0.34} />
           {[2.2, 4.4, 6.6].map((h, i) => (
             <mesh key={i} position={[0, h, -8.5]} rotation={[Math.PI / 2, 0, 0]}>
               <torusGeometry args={[1.1 + i * 0.45, 0.05, 8, 36]} />
@@ -459,14 +488,14 @@ export function OtherRealmScene({ realm }: { realm: Exclude<RealmId, 'hub' | 'ai
         <octahedronGeometry args={[0.55, 0]} />
         <meshStandardMaterial color="#e2e8f0" emissive={meta.color} emissiveIntensity={0.45} metalness={0.7} roughness={0.25} />
       </mesh>
-      <Html position={[0, 5.45, -1.5]} center>
+      <WorldLabel position={[0, 5.45, -1.5]}>
         <div
           className="pointer-events-none rounded-lg border bg-slate-950/85 px-3 py-1 text-xs font-semibold tracking-wider whitespace-nowrap"
           style={{ borderColor: `${meta.color}66`, color: meta.color }}
         >
           {meta.symbol} {meta.name}
         </div>
-      </Html>
+      </WorldLabel>
 
       {/* Exhibit Pedestals with brass collars & glowing glass display frames */}
       {exhibits.map((ex) => (
@@ -492,13 +521,25 @@ export function OtherRealmScene({ realm }: { realm: Exclude<RealmId, 'hub' | 'ai
             <boxGeometry args={[1.08, 0.66, 0.08]} />
             <meshStandardMaterial color="#0f172a" emissive={meta.color} emissiveIntensity={0.42} metalness={0.75} roughness={0.2} transparent opacity={0.9} />
           </mesh>
-          <Html position={[0, Math.hypot(ex.pos[0], ex.pos[2]) > 10 ? 3.5 : 2.5, 0]} center>
+          <WorldLabel position={[0, Math.hypot(ex.pos[0], ex.pos[2]) > 10 ? 3.5 : 2.5, 0]}>
             <div className="pointer-events-none rounded-lg border border-amber-200/25 bg-[#0b1224]/88 px-2.5 py-0.5 text-[10px] font-medium text-amber-50 whitespace-nowrap shadow">
               {ex.title}
             </div>
-          </Html>
+          </WorldLabel>
         </group>
       ))}
+
+      {/* Themed GPU-Animated Realm Particles (gentle twilight rain accent in contact) */}
+      <AmbientParticles
+        count={realm === 'contact' ? 220 : 160}
+        spreadX={32}
+        spreadY={12}
+        color={meta.color}
+        opacity={realm === 'contact' ? 0.42 : 0.5}
+        size={realm === 'contact' ? 0.42 : 0.34}
+        mode={realm === 'contact' ? 'rain' : 'motes'}
+        seedOffset={meta.name.length}
+      />
 
       {/* Ornate Return to Hub Portal */}
       <ArchPortal

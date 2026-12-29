@@ -1,0 +1,29 @@
+{
+  "label": "before",
+  "url": "http://127.0.0.1:64478",
+  "scenes": {
+    "hub": {
+      "fps": 0.34,
+      "frames": 2,
+      "elapsedSec": 5.94,
+      "usedHeapMB": 32
+    },
+    "aiRealm": {
+      "fps": 0.92,
+      "frames": 3,
+      "elapsedSec": 3.27,
+      "usedHeapMB": 26
+    },
+    "workshop": {
+      "fps": 1.31,
+      "frames": 4,
+      "elapsedSec": 3.05,
+      "usedHeapMB": 25
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [
+    "Uncaught NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.\n    at lf (http://127.0.0.1:64478/assets/r3f-ChEK3QiT.js:48:108901)\n    at Qn (http://127.0.0.1:64478/assets/r3f-ChEK3QiT.js:48:110574)\n    at ju (http://127.0.0.1:64478/assets/r3f-"
+  ],
+  "failedRequests": []
+}

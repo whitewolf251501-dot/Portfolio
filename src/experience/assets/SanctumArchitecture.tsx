@@ -1,6 +1,8 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { useWorld } from '../../state/worldStore';
 
 /** Draws the four-point compass star and astrolabe rings used as floor inlay. */
 function makeCompassTexture(accent: string) {
@@ -83,8 +85,9 @@ function makeColonnade(radius: number, columns: number, height: number) {
 }
 
 /**
- * Compass-star floor inlay plus an open stone-and-gold colonnade just outside
- * the walkable radius. Purely decorative: it adds no obstacles.
+ * Compass-star floor inlay, open stone-and-gold colonnade, and single-draw-call
+ * InstancedMesh floating lantern crystals just outside the walkable radius.
+ * Purely decorative: adds no obstacles.
  */
 export function SanctumArchitecture({
   radius,
@@ -97,10 +100,31 @@ export function SanctumArchitecture({
   columns?: number;
   inlayRadius?: number;
 }) {
+  const { reducedMotion } = useWorld();
   const inlay = useMemo(() => makeCompassTexture(accent), [accent]);
   const parts = useMemo(() => makeColonnade(radius, columns, 4.2), [radius, columns]);
+  const lanternsRef = useRef<THREE.InstancedMesh>(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+
   useEffect(() => () => Object.values(parts).forEach((g) => g.dispose()), [parts]);
   useEffect(() => () => inlay?.dispose(), [inlay]);
+
+  useFrame((state) => {
+    const mesh = lanternsRef.current;
+    if (!mesh) return;
+    const t = reducedMotion ? 0 : state.clock.elapsedTime;
+    for (let i = 0; i < columns; i++) {
+      const a = (i / columns) * Math.PI * 2;
+      const r = radius + 0.95;
+      const y = 3.2 + Math.sin(t * 0.9 + i * 0.7) * 0.22;
+      dummy.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
+      dummy.rotation.set(0, t * 0.4 + i, Math.PI / 4);
+      dummy.scale.setScalar(0.16);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
 
   return (
     <group>
@@ -120,6 +144,19 @@ export function SanctumArchitecture({
       <mesh geometry={parts.gems}>
         <meshBasicMaterial color={accent} />
       </mesh>
+
+      {/* Single-draw-call InstancedMesh floating twilight lantern crystals */}
+      <instancedMesh ref={lanternsRef} args={[undefined, undefined, columns]}>
+        <octahedronGeometry args={[1, 0]} />
+        <meshStandardMaterial
+          color="#fff4d6"
+          emissive={accent}
+          emissiveIntensity={1.15}
+          toneMapped={false}
+          roughness={0.2}
+          metalness={0.7}
+        />
+      </instancedMesh>
     </group>
   );
 }

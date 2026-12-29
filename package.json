@@ -14,7 +14,9 @@
     "@fontsource-variable/cinzel": "^6.0.0",
     "@react-three/drei": "^10.0.6",
     "@react-three/fiber": "^9.1.2",
+    "@react-three/postprocessing": "3.2.3",
     "lucide-react": "^0.511.0",
+    "postprocessing": "6.39.6",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "three": "^0.176.0"

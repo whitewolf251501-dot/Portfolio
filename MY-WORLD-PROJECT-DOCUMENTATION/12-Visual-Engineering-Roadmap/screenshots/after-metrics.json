@@ -1,0 +1,50 @@
+{
+  "label": "after",
+  "url": "http://127.0.0.1:64557",
+  "scenes": {
+    "hub": {
+      "fps": 0.77,
+      "frames": 3,
+      "elapsedSec": 3.87,
+      "usedHeapMB": 26,
+      "gpu": {
+        "drawCalls": 1,
+        "triangles": 1,
+        "geometries": 154,
+        "textures": 29,
+        "programs": 21
+      }
+    },
+    "aiRealm": {
+      "fps": 0.89,
+      "frames": 3,
+      "elapsedSec": 3.36,
+      "usedHeapMB": 26,
+      "gpu": {
+        "drawCalls": 1,
+        "triangles": 1,
+        "geometries": 167,
+        "textures": 35,
+        "programs": 27
+      }
+    },
+    "workshop": {
+      "fps": 1.14,
+      "frames": 3,
+      "elapsedSec": 2.63,
+      "usedHeapMB": 29,
+      "gpu": {
+        "drawCalls": 1,
+        "triangles": 1,
+        "geometries": 112,
+        "textures": 35,
+        "programs": 22
+      }
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [
+    "Uncaught NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.\n    at af (http://127.0.0.1:64557/assets/r3f-B-lxrGsA.js:48:108901)\n    at Qn (http://127.0.0.1:64557/assets/r3f-B-lxrGsA.js:48:110574)\n    at ku (http://127.0.0.1:64557/assets/r3f-"
+  ],
+  "failedRequests": []
+}

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import { WorldLabel } from '../world/WorldLabels';
 import * as THREE from 'three';
 import { PRIMARY_AGENTS, type AgentId } from '../../content/agents';
 import { useWorld, type ActivePrompt } from '../../state/worldStore';
@@ -12,6 +12,9 @@ import { HumanVariantStandIn } from '../assets/HumanVariantStandIn';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
+import { VolumetricBeam } from '../assets/VolumetricBeam';
+import { AmbientParticles } from '../assets/AmbientParticles';
+import { SanctumBannerRing } from '../assets/SanctumBanners';
 
 const RETURN_POS = new THREE.Vector3(0, 0, 13.5);
 
@@ -200,6 +203,7 @@ export function AIRealm() {
       </mesh>
 
       <SanctumArchitecture radius={17.4} columns={20} accent="#6bc4ff" />
+      <SanctumBannerRing radius={16.6} count={4} height={3.05} baseColor="#18274d" trimColor="#7dd3fc" />
 
       {/* Multi-tier concentric gold & sapphire cathedral inlay rings */}
       {[3.0, 9.2, 15.0].map((r, i) => (
@@ -229,19 +233,16 @@ export function AIRealm() {
           <torusGeometry args={[1.42, 0.08, 8, 32]} />
           <meshStandardMaterial color="#f0c674" metalness={0.88} roughness={0.25} />
         </mesh>
-        <mesh position={[0, 11, 0]}>
-          <cylinderGeometry args={[0.1, 0.45, 19, 14, 1, true]} />
-          <meshBasicMaterial color="#6bc4ff" transparent opacity={0.14} side={THREE.DoubleSide} depthWrite={false} />
-        </mesh>
+        <VolumetricBeam position={[0, 11, 0]} topRadius={0.24} bottomRadius={0.95} height={19} color="#6bc4ff" opacity={0.28} />
         <mesh ref={monumentRef} position={[0, 3.6, 0]}>
           <octahedronGeometry args={[1.35, 0]} />
           <meshStandardMaterial color="#e0f2fe" emissive="#6bc4ff" emissiveIntensity={0.6} metalness={0.85} roughness={0.16} />
         </mesh>
-        <Html position={[0, 5.7, 0]} center>
+        <WorldLabel position={[0, 5.7, 0]}>
           <div className="pointer-events-none rounded-lg border border-amber-200/40 bg-[#0b1224]/88 px-3.5 py-1 text-xs font-semibold tracking-wider text-amber-100 whitespace-nowrap shadow-lg">
             ✦ THE AI REALM · 4 Distinct Systems
           </div>
-        </Html>
+        </WorldLabel>
       </group>
 
       {/* 4 Primary Agent Distinct Chambers + Animated CC0 Test Rig + Future Team Slots */}
@@ -286,7 +287,7 @@ export function AIRealm() {
               );
             })}
 
-            <Html position={[0, 3.25, 0]} center>
+            <WorldLabel position={[0, 3.25, 0]}>
               <div className="pointer-events-none flex flex-col items-center gap-0.5 rounded-lg border border-white/15 bg-slate-950/85 px-2.5 py-1 text-center">
                 <span className="text-[11px] font-semibold text-white whitespace-nowrap">{a.displayName}</span>
                 <span className="text-[9px] text-slate-300 whitespace-nowrap">{a.environmentName}</span>
@@ -297,10 +298,13 @@ export function AIRealm() {
                   {a.serviceStatus}
                 </span>
               </div>
-            </Html>
+            </WorldLabel>
           </group>
         );
       })}
+
+      {/* GPU-Animated Sapphire Intelligence Motes */}
+      <AmbientParticles count={200} spreadX={34} spreadY={12} color="#9ad8ff" opacity={0.52} size={0.34} seedOffset={3} />
 
       {/* Ornate Return to Hub Portal */}
       <ArchPortal

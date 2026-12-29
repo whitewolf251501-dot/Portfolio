@@ -162,6 +162,86 @@ class SoundEngine {
   public playSelect() {
     this.playBuffer('select', () => this.playTone(440, 0.06, 'sine', 0.12), 0.55);
   }
+
+  private ambientOscs: OscillatorNode[] = [];
+  private ambientGain: GainNode | null = null;
+  private activeAmbientRealm: string | null = null;
+
+  /**
+   * Optional subtle procedural twilight ambient pad per realm.
+   * Zero external audio downloads, zero licensing risk, strictly muted-friendly,
+   * and safe against browser autoplay blocks (silently skips if context is locked).
+   */
+  public setAmbientRealm(realm: string | null) {
+    if (realm === this.activeAmbientRealm) return;
+    this.stopAmbient();
+    if (!realm || this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
+
+    const chordMap: Record<string, number[]> = {
+      hub: [110, 164.81, 220],          // Warm A minor-fifth sanctuary pad
+      'ai-realm': [123.47, 185.0, 246.94], // Cool B cathedral pad
+      origin: [130.81, 196.0, 261.63],  // Golden C open fifth
+      workshop: [98.0, 146.83, 196.0],  // Grounded G tech hum
+      'business-district': [116.54, 174.61, 233.08],
+      'creative-realm': [138.59, 207.65, 277.18],
+      archives: [103.83, 155.56, 207.65],
+      contact: [146.83, 220.0, 293.66],
+    };
+
+    const freqs = chordMap[realm] ?? chordMap.hub;
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 340;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + 1.8);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+
+    this.ambientOscs = freqs.map((f, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(f, ctx.currentTime);
+      osc.detune.setValueAtTime(idx === 1 ? 3 : idx === 2 ? -3 : 0, ctx.currentTime);
+      osc.connect(filter);
+      osc.start();
+      return osc;
+    });
+    this.ambientGain = gain;
+    this.activeAmbientRealm = realm;
+  }
+
+  public stopAmbient() {
+    const gain = this.ambientGain;
+    const oscs = this.ambientOscs;
+    this.ambientGain = null;
+    this.ambientOscs = [];
+    this.activeAmbientRealm = null;
+    if (!this.ctx || !gain || oscs.length === 0) return;
+    const now = this.ctx.currentTime;
+    try {
+      gain.gain.setTargetAtTime(0.0001, now, 0.25);
+    } catch {
+      // Ignore already-stopped nodes
+    }
+    setTimeout(() => {
+      oscs.forEach((osc) => {
+        try {
+          osc.stop();
+          osc.disconnect();
+        } catch {
+          // Ignore stop errors
+        }
+      });
+      try {
+        gain.disconnect();
+      } catch {
+        // Ignore disconnect errors
+      }
+    }, 650);
+  }
 }
 
 export const soundEngine = new SoundEngine();
