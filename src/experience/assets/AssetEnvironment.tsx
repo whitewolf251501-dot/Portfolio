@@ -1,6 +1,8 @@
 import React, { Suspense, useMemo } from 'react';
 import { Environment, useGLTF, useTexture } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useWorld } from '../../state/worldStore';
 
 class AssetErrorBoundary extends React.Component<
   { fallback?: React.ReactNode; children: React.ReactNode },
@@ -89,6 +91,8 @@ function PBRFloorMaterialInner({
   color?: string;
   metalness?: number;
 }) {
+  const { gl } = useThree();
+  const { quality } = useWorld();
   const textures = useTexture({
     map: diffUrl,
     normalMap: normalUrl,
@@ -96,14 +100,17 @@ function PBRFloorMaterialInner({
   });
 
   useMemo(() => {
+    const maxAniso = gl.capabilities.getMaxAnisotropy();
+    const targetAniso = Math.min(maxAniso, quality === 'low' ? 2 : quality === 'medium' ? 4 : 8);
     Object.values(textures).forEach((tex) => {
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(repeat[0], repeat[1]);
+      tex.anisotropy = targetAniso;
       tex.needsUpdate = true;
     });
     textures.map.colorSpace = THREE.SRGBColorSpace;
-  }, [textures, repeat]);
+  }, [textures, repeat, gl, quality]);
 
   return (
     <meshStandardMaterial

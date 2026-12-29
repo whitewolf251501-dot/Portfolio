@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useMemo } from 'react';
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { SkeletonUtils } from 'three-stdlib';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 
 // Verified CC0 1.0 asset: Tomás Laulhé (Quaternius), modified by Don McCurdy
@@ -34,8 +34,8 @@ function RobotInner({
   scale?: number;
 }) {
   const { scene, animations } = useGLTF('/assets/characters/robot-expressive.glb');
-  // SkeletonUtils.clone ensures each agent instance owns its own independent skeleton/bones
-  const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene]);
+  // cloneSkinned ensures each agent instance owns its own independent skeleton/bones
+  const cloned = useMemo(() => cloneSkinned(scene), [scene]);
   const { actions } = useAnimations(animations, cloned);
 
   useEffect(() => {

@@ -164,7 +164,7 @@ export function CentralHub() {
       <pointLight position={[0, 1.8, 0]} intensity={2.4} color="#6bc4ff" distance={16} />
 
       {/* Grand Circular Stone Plaza (Poly Haven CC0 1K PBR stone_tiles_02) */}
-      <mesh position={[0, -0.35, 0]} receiveShadow>
+      <mesh position={[0, -0.35, 0]}>
         <cylinderGeometry args={[22.8, 24.4, 0.7, 64]} />
         <SafePBRMaterial
           diffUrl="/assets/textures/stone_tiles_02_diff_1k.jpg"
@@ -222,25 +222,26 @@ export function CentralHub() {
           <meshBasicMaterial color="#fde7ad" transparent opacity={0.26} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
 
-        {/* Rotating golden-sapphire core & orbital rings */}
+        {/* Rotating golden-sapphire core & orbital rings (calibrated for subtle selective bloom) */}
         <group ref={landmarkRef} position={[0, 4.6, 0]}>
           <mesh>
             <octahedronGeometry args={[1.25, 0]} />
             <meshStandardMaterial
               color="#fff4d6"
               emissive="#6bc4ff"
-              emissiveIntensity={0.55}
+              emissiveIntensity={1.25}
+              toneMapped={false}
               roughness={0.16}
               metalness={0.88}
             />
           </mesh>
           <mesh rotation={[Math.PI / 3, 0, 0]}>
             <torusGeometry args={[2.15, 0.065, 10, 48]} />
-            <meshStandardMaterial color="#f0c674" emissive="#d9a959" emissiveIntensity={0.35} metalness={0.85} roughness={0.25} />
+            <meshStandardMaterial color="#f0c674" emissive="#d9a959" emissiveIntensity={0.85} metalness={0.85} roughness={0.25} />
           </mesh>
           <mesh rotation={[-Math.PI / 3, Math.PI / 4, 0]}>
             <torusGeometry args={[2.65, 0.045, 10, 48]} />
-            <meshStandardMaterial color="#7dd3fc" emissive="#6bc4ff" emissiveIntensity={0.45} metalness={0.75} roughness={0.25} />
+            <meshStandardMaterial color="#7dd3fc" emissive="#6bc4ff" emissiveIntensity={1.1} toneMapped={false} metalness={0.75} roughness={0.25} />
           </mesh>
         </group>
       </group>

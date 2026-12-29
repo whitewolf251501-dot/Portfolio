@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { getSoftParticleTexture } from './softParticleTexture';
 
@@ -80,6 +80,18 @@ export function TwilightBackdrop({
 
   const softTex = useMemo(() => getSoftParticleTexture(), []);
   const rocks = useMemo(() => [makeRock(3), makeRock(19), makeRock(41)], []);
+
+  useEffect(() => {
+    return () => {
+      skyTex?.dispose();
+    };
+  }, [skyTex]);
+
+  useEffect(() => {
+    return () => {
+      rocks.forEach((g) => g.dispose());
+    };
+  }, [rocks]);
 
   const palette = useMemo(() => {
     const haze = new THREE.Color(horizon);

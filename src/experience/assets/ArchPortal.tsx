@@ -15,6 +15,7 @@ export function ArchPortal({
   label,
   sublabel,
   scale = 1,
+  enableLocalLight = false,
   onPointerDown,
   onClick,
 }: {
@@ -25,6 +26,7 @@ export function ArchPortal({
   label: string;
   sublabel?: string;
   scale?: number;
+  enableLocalLight?: boolean;
   onPointerDown?: (e: ThreeEvent<PointerEvent>) => void;
   onClick?: (e: ThreeEvent<MouseEvent>) => void;
 }) {
@@ -76,10 +78,10 @@ export function ArchPortal({
         <torusGeometry args={[1.68, 0.09, 10, 36, Math.PI]} />
         <meshStandardMaterial color="#f0c674" emissive="#d9a959" emissiveIntensity={0.35} roughness={0.28} metalness={0.85} />
       </mesh>
-      {/* Keystone Diamond */}
+      {/* Keystone Diamond (selective bloom highlight above 1.0 luminance) */}
       <mesh position={[0, 5.95, 0.12]} rotation={[0, 0, Math.PI / 4]}>
         <boxGeometry args={[0.42, 0.42, 0.38]} />
-        <meshStandardMaterial color="#f5d38c" emissive={color} emissiveIntensity={0.65} metalness={0.8} roughness={0.22} />
+        <meshStandardMaterial color="#f5d38c" emissive={color} emissiveIntensity={1.25} toneMapped={false} metalness={0.8} roughness={0.22} />
       </mesh>
 
       {/* Recessed Luminous Energy Curtain */}
@@ -97,8 +99,10 @@ export function ArchPortal({
         <meshBasicMaterial color="#e0f2fe" transparent opacity={0.14} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Subtle Local Portal Glow */}
-      <pointLight position={[0, 2.4, 1.4]} intensity={1.8} color={color} distance={8} />
+      {/* Optional local light (disabled by default to keep dynamic light count bounded) */}
+      {enableLocalLight && (
+        <pointLight position={[0, 2.4, 1.4]} intensity={1.8} color={color} distance={8} />
+      )}
 
       {/* Crisp World Label */}
       <Html position={[0, 6.75, 0]} center>

@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { SkeletonUtils } from 'three-stdlib';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 
 // RULE: VICTOR IS THE ONLY WOLF in MY WORLD.
@@ -121,7 +121,7 @@ function VictorCommanderStandIn({ greeting, scale = 1.05 }: { greeting: boolean;
 
 function WolfInner({ greeting, scale = 1.05 }: { greeting: boolean; scale?: number }) {
   const { scene, animations } = useGLTF('/assets/characters/victor-wolf.glb');
-  const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene]);
+  const cloned = useMemo(() => cloneSkinned(scene), [scene]);
   const { actions } = useAnimations(animations, cloned);
 
   useEffect(() => {
