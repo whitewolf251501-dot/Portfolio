@@ -10,6 +10,7 @@ import { OtherRealmScene, getRealmObstacles } from '../environments/OtherRealms'
 import { AdaptiveFpsGovernor } from './AdaptiveFpsGovernor';
 import { PostFX } from './PostFX';
 import { WorldLabelOverlay, WorldLabelProjector, WorldLabelProvider } from './WorldLabels';
+import { soundEngine } from '../audio/soundEngine';
 
 declare global {
   interface Window {
@@ -80,8 +81,19 @@ class CanvasErrorBoundary extends React.Component<
 }
 
 export function WorldCanvas() {
-  const { mode, currentRealm, quality, setMode, showWelcomeBanner } = useWorld();
+  const { mode, currentRealm, quality, muted, setMode, showWelcomeBanner } = useWorld();
   const [contextLost, setContextLost] = useState(false);
+
+  useEffect(() => {
+    if (mode === 'immersive' && !muted) {
+      soundEngine.setAmbientRealm(currentRealm);
+    } else {
+      soundEngine.stopAmbient();
+    }
+    return () => {
+      soundEngine.stopAmbient();
+    };
+  }, [mode, currentRealm, muted]);
 
   const dpr: [number, number] =
     quality === 'high' ? [1, 2] : quality === 'medium' ? [1, 1.5] : [0.8, 1];

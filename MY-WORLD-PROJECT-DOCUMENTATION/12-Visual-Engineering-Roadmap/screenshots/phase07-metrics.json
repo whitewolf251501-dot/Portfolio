@@ -1,0 +1,48 @@
+{
+  "label": "phase07",
+  "url": "http://127.0.0.1:50549",
+  "scenes": {
+    "hub": {
+      "fps": 0.66,
+      "frames": 4,
+      "elapsedSec": 6.04,
+      "usedHeapMB": 36,
+      "gpu": {
+        "drawCalls": 1,
+        "triangles": 1,
+        "geometries": 162,
+        "textures": 28,
+        "programs": 26
+      }
+    },
+    "aiRealm": {
+      "fps": 0.99,
+      "frames": 3,
+      "elapsedSec": 3.03,
+      "usedHeapMB": 47,
+      "gpu": {
+        "drawCalls": 1,
+        "triangles": 1,
+        "geometries": 313,
+        "textures": 34,
+        "programs": 47
+      }
+    },
+    "workshop": {
+      "fps": 1.14,
+      "frames": 3,
+      "elapsedSec": 2.64,
+      "usedHeapMB": 77,
+      "gpu": {
+        "drawCalls": 1,
+        "triangles": 1,
+        "geometries": 405,
+        "textures": 34,
+        "programs": 55
+      }
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

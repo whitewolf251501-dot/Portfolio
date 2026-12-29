@@ -24,7 +24,7 @@
 | **Phase 04** | GPU-Animated Environmental Particles & Realm Weather | Phase 02 + Phase 03 | `feat/phase-04-gpu-particles-weather` (local commit) | `IMPLEMENTED` (build/tests/headless) / `NOT VERIFIED` (physical GPU & mobile) | None (`0` console/page/network errors) | Proceed to Phase 05 |
 | **Phase 05** | Distinct Realm Landmarks & Procedural / Baked Terrain Islands | Phase 02 | `feat/phase-05-realm-landmarks-terrain` (local commit) | `IMPLEMENTED` (build/tests/headless) / `NOT VERIFIED` (physical GPU & mobile) | None (`0` console/page/network errors) | **STOPPED AT PHASE 06 (Owner-Blocked)** |
 | **Phase 06** | Approved Rigged Characters & Baked Cloth / Banner Motion | Owner GLBs + `D-015` | `feat/phase-06-banner-sway-and-audit` (local commit) | `PARTIALLY IMPLEMENTED` (banners + audit done; GLBs deferred) | Stand-ins retained per owner; human GLBs & `D-015` deferred | Proceed to independent Phase 07 tasks |
-| **Phase 07** | Device Optimization, Audio Ambience & Production Release Gate | Phases 01–06 + physical device validation | Not started | `NOT IMPLEMENTED` | Depends on Phases 01–06 + deploy approval | Queued |
+| **Phase 07** | Device Optimization, Audio Ambience & Production Release Gate | Phases 01–06 | `feat/phase-07-audio-opt-release-gate` (local commit) | `PARTIALLY IMPLEMENTED` (audio + audit + automated gate pass) / `NOT VERIFIED` (physical devices & live deploy) | Physical GPU/mobile/cross-browser validation & merge/deploy approval | Owner LAN test & release decision |
 
 ---
 
