@@ -14,6 +14,7 @@ import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
 import { VolumetricBeam } from '../assets/VolumetricBeam';
 import { AmbientParticles } from '../assets/AmbientParticles';
+import { SanctumBannerRing } from '../assets/SanctumBanners';
 
 const RETURN_POS = new THREE.Vector3(0, 0, 13.5);
 
@@ -202,6 +203,7 @@ export function AIRealm() {
       </mesh>
 
       <SanctumArchitecture radius={17.4} columns={20} accent="#6bc4ff" />
+      <SanctumBannerRing radius={16.6} count={4} height={3.05} baseColor="#18274d" trimColor="#7dd3fc" />
 
       {/* Multi-tier concentric gold & sapphire cathedral inlay rings */}
       {[3.0, 9.2, 15.0].map((r, i) => (

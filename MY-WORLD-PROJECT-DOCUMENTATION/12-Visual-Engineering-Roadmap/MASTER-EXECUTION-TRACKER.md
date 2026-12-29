@@ -23,7 +23,7 @@
 | **Phase 03** | PBR Enrichment, Architectural Trim & Selective Planar Reflections | Phase 01 + Phase 02 | `feat/phase-03-pbr-instancing-reflector` (local commit) | `IMPLEMENTED` (build/tests/headless) / `NOT VERIFIED` (`high` reflector GPU FPS) | None (`0` console/page/network errors) | Proceed to Phase 04 |
 | **Phase 04** | GPU-Animated Environmental Particles & Realm Weather | Phase 02 + Phase 03 | `feat/phase-04-gpu-particles-weather` (local commit) | `IMPLEMENTED` (build/tests/headless) / `NOT VERIFIED` (physical GPU & mobile) | None (`0` console/page/network errors) | Proceed to Phase 05 |
 | **Phase 05** | Distinct Realm Landmarks & Procedural / Baked Terrain Islands | Phase 02 | `feat/phase-05-realm-landmarks-terrain` (local commit) | `IMPLEMENTED` (build/tests/headless) / `NOT VERIFIED` (physical GPU & mobile) | None (`0` console/page/network errors) | **STOPPED AT PHASE 06 (Owner-Blocked)** |
-| **Phase 06** | Approved Rigged Characters & Baked Cloth / Banner Motion | Owner-supplied human GLBs + `D-015` license verification (`victor-wolf.glb`) | Not started | `BLOCKED` | Missing approved human Shlok variant GLBs & `D-015` clearance | Owner asset/license decision required |
+| **Phase 06** | Approved Rigged Characters & Baked Cloth / Banner Motion | Owner GLBs + `D-015` | `feat/phase-06-banner-sway-and-audit` (local commit) | `PARTIALLY IMPLEMENTED` (banners + audit done; GLBs deferred) | Stand-ins retained per owner; human GLBs & `D-015` deferred | Proceed to independent Phase 07 tasks |
 | **Phase 07** | Device Optimization, Audio Ambience & Production Release Gate | Phases 01–06 + physical device validation | Not started | `NOT IMPLEMENTED` | Depends on Phases 01–06 + deploy approval | Queued |
 
 ---

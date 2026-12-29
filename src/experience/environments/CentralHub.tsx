@@ -13,6 +13,7 @@ import { ArchPortal } from '../assets/ArchPortal';
 import { MeshReflectorMaterial } from '@react-three/drei';
 import { VolumetricBeam } from '../assets/VolumetricBeam';
 import { AmbientParticles } from '../assets/AmbientParticles';
+import { SanctumBannerRing } from '../assets/SanctumBanners';
 import { WorldLabel } from '../world/WorldLabels';
 
 const GATE_RADIUS = 16.5;
@@ -210,6 +211,7 @@ export function CentralHub() {
       </mesh>
 
       <SanctumArchitecture radius={21.8} columns={28} inlayRadius={12} accent="#6bc4ff" />
+      <SanctumBannerRing radius={20.9} count={8} height={3.0} baseColor="#1b2a52" trimColor="#f0c674" />
 
       {/* Central Astrolabe Spire Monument */}
       <group position={[0, 0, 0]}>
