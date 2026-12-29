@@ -84,18 +84,39 @@ const seeded = (n: number) => {
   return x - Math.floor(x);
 };
 
-/** Low-poly rock that tapers downward, with an irregular silhouette. */
+/** Smooth 3D value noise + 3-octave ridged FBM computed once at mount for floating island cliffs. */
+function hash3(x: number, y: number, z: number, seed: number) {
+  const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + seed * 19.19) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function fbm3(x: number, y: number, z: number, seed: number) {
+  let value = 0;
+  let amp = 0.52;
+  let freq = 1.0;
+  for (let o = 0; o < 3; o++) {
+    const n = hash3(Math.round(x * freq * 6), Math.round(y * freq * 6), Math.round(z * freq * 6), seed + o * 7);
+    const ridged = 1.0 - Math.abs(n * 2.0 - 1.0);
+    value += amp * (ridged * 0.65 + n * 0.35);
+    freq *= 2.05;
+    amp *= 0.48;
+  }
+  return value;
+}
+
+/** Erosion-inspired layered rock that tapers downward, computed deterministically once per seed. */
 function makeRock(seed: number) {
-  const geo = new THREE.ConeGeometry(1, 1.5, 11, 4);
+  const geo = new THREE.ConeGeometry(1, 1.65, 16, 6);
   geo.rotateX(Math.PI);
   const p = geo.attributes.position;
   const v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
-    // Jitter is keyed on position so duplicated seam vertices stay welded.
-    const k = seeded(seed + Math.round(v.x * 50) * 3 + Math.round(v.y * 50) * 7 + Math.round(v.z * 50) * 11);
-    const s = 0.72 + k * 0.6;
-    p.setXYZ(i, v.x * s, v.y + (v.y < 0.7 ? (k - 0.5) * 0.3 : 0), v.z * s);
+    const ridge = fbm3(v.x, v.y, v.z, seed);
+    const strata = Math.sin(v.y * 9.0 + seed) * 0.06;
+    const scale = 0.72 + ridge * 0.56 + strata;
+    const dy = v.y < 0.75 ? (ridge - 0.5) * 0.28 : 0;
+    p.setXYZ(i, v.x * scale, v.y + dy, v.z * scale);
   }
   geo.computeVertexNormals();
   return geo;
