@@ -11,6 +11,7 @@ import { SafeGLTFProp, SafeHDRI, SafePBRMaterial } from '../assets/AssetEnvironm
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
+import { AmbientParticles } from '../assets/AmbientParticles';
 
 interface ExhibitNode {
   id: string;
@@ -499,6 +500,18 @@ export function OtherRealmScene({ realm }: { realm: Exclude<RealmId, 'hub' | 'ai
           </WorldLabel>
         </group>
       ))}
+
+      {/* Themed GPU-Animated Realm Particles (gentle twilight rain accent in contact) */}
+      <AmbientParticles
+        count={realm === 'contact' ? 220 : 160}
+        spreadX={32}
+        spreadY={12}
+        color={meta.color}
+        opacity={realm === 'contact' ? 0.42 : 0.5}
+        size={realm === 'contact' ? 0.42 : 0.34}
+        mode={realm === 'contact' ? 'rain' : 'motes'}
+        seedOffset={meta.name.length}
+      />
 
       {/* Ornate Return to Hub Portal */}
       <ArchPortal

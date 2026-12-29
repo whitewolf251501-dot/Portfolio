@@ -13,6 +13,7 @@ import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
 import { VolumetricBeam } from '../assets/VolumetricBeam';
+import { AmbientParticles } from '../assets/AmbientParticles';
 
 const RETURN_POS = new THREE.Vector3(0, 0, 13.5);
 
@@ -299,6 +300,9 @@ export function AIRealm() {
           </group>
         );
       })}
+
+      {/* GPU-Animated Sapphire Intelligence Motes */}
+      <AmbientParticles count={200} spreadX={34} spreadY={12} color="#9ad8ff" opacity={0.52} size={0.34} seedOffset={3} />
 
       {/* Ornate Return to Hub Portal */}
       <ArchPortal

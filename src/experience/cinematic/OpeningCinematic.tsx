@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useWorld } from '../../state/worldStore';
@@ -6,7 +6,7 @@ import { soundEngine } from '../audio/soundEngine';
 import { SafeHDRI } from '../assets/AssetEnvironment';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { HumanVariantStandIn } from '../assets/HumanVariantStandIn';
-import { getSoftParticleTexture } from '../assets/softParticleTexture';
+import { AmbientParticles } from '../assets/AmbientParticles';
 
 // Calm, natural Owner Introduction sequence:
 // 0.0 - 1.2s : Subtle twilight void & gentle particle rise
@@ -21,18 +21,6 @@ export function OpeningCinematic({ onComplete: _onComplete }: { onComplete: (lab
   const elapsed = useRef(0);
   const greeted = useRef(false);
   const hostRef = useRef<THREE.Group>(null);
-  const particleTex = useMemo(() => getSoftParticleTexture(), []);
-
-  const particles = useMemo(() => {
-    const count = 220;
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      arr[i * 3] = (Math.random() - 0.5) * 18;
-      arr[i * 3 + 1] = -1 + Math.random() * 10;
-      arr[i * 3 + 2] = -6 + Math.random() * 10;
-    }
-    return arr;
-  }, []);
 
   useEffect(() => {
     camera.position.set(0, 1.9, 5.8);
@@ -86,21 +74,8 @@ export function OpeningCinematic({ onComplete: _onComplete }: { onComplete: (lab
         <meshBasicMaterial color="#f0c674" transparent opacity={0.75} />
       </mesh>
 
-      {/* Soft ambient particles */}
-      <points>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[particles, 3]} />
-        </bufferGeometry>
-        <pointsMaterial
-          size={0.14}
-          map={particleTex}
-          color="#fff4d6"
-          transparent
-          opacity={0.55}
-          depthWrite={false}
-          sizeAttenuation
-        />
-      </points>
+      {/* GPU-Animated Ambient Arrival Motes */}
+      <AmbientParticles count={180} spreadX={18} spreadY={10} color="#fff4d6" opacity={0.58} size={0.32} seedOffset={2} />
 
       {/* Human Shlok Welcome Character (calm greeting wave, no punch, no distortion) */}
       <group ref={hostRef}>

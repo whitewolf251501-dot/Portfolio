@@ -7,12 +7,12 @@ import { createPointerTracker, isDragClick } from '../interaction/pointerGuard';
 import type { CylinderObstacle } from '../player/collision';
 import { SafeGLTFProp, SafeHDRI, SafePBRMaterial } from '../assets/AssetEnvironment';
 import { VictorWolfAvatar } from '../assets/VictorWolfAvatar';
-import { getSoftParticleTexture } from '../assets/softParticleTexture';
 import { TwilightBackdrop } from '../assets/TwilightBackdrop';
 import { SanctumArchitecture } from '../assets/SanctumArchitecture';
 import { ArchPortal } from '../assets/ArchPortal';
 import { MeshReflectorMaterial } from '@react-three/drei';
 import { VolumetricBeam } from '../assets/VolumetricBeam';
+import { AmbientParticles } from '../assets/AmbientParticles';
 import { WorldLabel } from '../world/WorldLabels';
 
 const GATE_RADIUS = 16.5;
@@ -52,7 +52,6 @@ export function CentralHub() {
   const tourElapsed = useRef(0);
   const lastTourStep = useRef(-1);
   const pointerTracker = useRef(createPointerTracker());
-  const particleTex = useMemo(() => getSoftParticleTexture(), []);
 
   const onPointerDownGuard = (e: ThreeEvent<PointerEvent>) => {
     pointerTracker.current.downX = e.clientX;
@@ -60,17 +59,6 @@ export function CentralHub() {
   };
   const shouldIgnoreClick = (e: ThreeEvent<MouseEvent>) =>
     isDragClick(pointerTracker.current.downX, pointerTracker.current.downY, e.clientX, e.clientY);
-
-  const dustPositions = useMemo(() => {
-    const count = quality === 'low' ? 120 : 280;
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      arr[i * 3] = (Math.random() - 0.5) * 48;
-      arr[i * 3 + 1] = 0.6 + Math.random() * 14;
-      arr[i * 3 + 2] = (Math.random() - 0.5) * 48;
-    }
-    return arr;
-  }, [quality]);
 
   const gateways = useMemo(
     () =>
@@ -330,21 +318,8 @@ export function CentralHub() {
         </group>
       ))}
 
-      {/* Soft Floating Twilight Dust Particles */}
-      <points>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[dustPositions, 3]} />
-        </bufferGeometry>
-        <pointsMaterial
-          size={0.22}
-          map={particleTex}
-          color="#fff1cf"
-          transparent
-          opacity={0.62}
-          depthWrite={false}
-          sizeAttenuation
-        />
-      </points>
+      {/* GPU-Animated Floating Twilight Dust Motes */}
+      <AmbientParticles count={260} spreadX={46} spreadY={14} color="#fff1cf" opacity={0.65} size={0.38} seedOffset={1} />
     </group>
   );
 }
